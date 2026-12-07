@@ -136,7 +136,7 @@ export const FlowController = forwardRef<FlowControllerRef, Props>(function Flow
       const view = await createFlowView(flow, {
         customTags,
         customAssets,
-        ...(locale ? { locale } : {}),
+        preferredLocales: locale ? [locale] : [],
         ...(loadTimeout.trim() && Number.isFinite(loadTimeoutMs) ? { loadTimeoutMs } : {}),
       });
       setFlowView(view);

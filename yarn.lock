@@ -2,10 +2,10 @@
 # yarn lockfile v1
 
 
-"@adapty/core@4.4.0":
-  version "4.4.0"
-  resolved "https://registry.yarnpkg.com/@adapty/core/-/core-4.4.0.tgz#16ba44aaa91fc9b434f55cf7cce32bf1a503486a"
-  integrity sha512-FEs8FOXkfsfR+DGf4Pe/o1KNcnS0RAjS/3R2tfgDGw+HgHNSJHi9X04eKMv4q2lTfZgYe6LThPNeJjH06RZT4g==
+"@adapty/core@4.6.0-dev.717c34c99a4e4ed3ca5d6c1c4f2bf7616a859576":
+  version "4.6.0-dev.717c34c99a4e4ed3ca5d6c1c4f2bf7616a859576"
+  resolved "https://registry.yarnpkg.com/@adapty/core/-/core-4.6.0-dev.717c34c99a4e4ed3ca5d6c1c4f2bf7616a859576.tgz#a0e069c14cfa966c5d5080edf4260e40911ba17c"
+  integrity sha512-YJ+65TpMbcn+QBS3x4MmSGUHporgROnYMRpyGue3CfdkTsZykxGLuAE1xlEJtFEiLUPeNpS+i0eqFkPzl1Gp7w==
   dependencies:
     tslib "^2.5.0"
 

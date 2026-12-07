@@ -2,7 +2,7 @@
  * Flow reply-event bridge samples for Adapty SDK integration tests
  *
  * These reply methods are sent from JS back to native in response to flow-view
- * events (permission answers, observer-mode purchase/restore lifecycle). They are
+ * events (permission and localization answers, observer-mode purchase/restore lifecycle). They are
  * exercised through the flow-view controller / observer flows rather than a direct
  * public `adapty.*` method, so they live here as wire-shape fixtures that also
  * document the exact JSON payloads and keep API coverage complete.
@@ -18,6 +18,24 @@ export const FLOW_VIEW_DID_ANSWER_PERMISSION_REQUEST: components['requests']['Fl
   event_id: 'event_123',
   status: 'granted',
 };
+
+/**
+ * FlowViewDidAnswerLocalization request - the custom resolver answered 'pt'
+ */
+export const FLOW_VIEW_DID_ANSWER_LOCALIZATION_REQUEST: components['requests']['FlowViewDidAnswerLocalization.Request'] =
+  {
+    method: 'flow_view_did_answer_localization',
+    event_id: 'evt-1',
+    result: 'pt',
+  };
+
+/**
+ * FlowViewDidAnswerLocalization successful response
+ */
+export const FLOW_VIEW_DID_ANSWER_LOCALIZATION_RESPONSE_SUCCESS: components['requests']['FlowViewDidAnswerLocalization.Response'] =
+  {
+    success: true,
+  };
 
 /**
  * ObserverPurchaseDidStart request

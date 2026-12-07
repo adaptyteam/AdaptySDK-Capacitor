@@ -19,7 +19,14 @@ import type {
 } from 'types';
 import { SubscriptionBillingPlan } from 'types';
 
-import type { AdaptyFlowMessage, AdaptyFlowMessageValue } from '../index';
+import type {
+  AdaptyFlowMessage,
+  AdaptyFlowMessageValue,
+  FlowCustomLocalizationResolver,
+  FlowLocalizationResolver,
+  FlowLocalizationSource,
+  FlowLocalizationStrategy,
+} from '../index';
 
 describe('public type exports', () => {
   it('exposes AdaptyPromotedProduct', () => {
@@ -115,5 +122,20 @@ describe('public type exports', () => {
     const message: AdaptyFlowMessage = { coins: 10, tags: value, nested: { ok: true } };
 
     expect(message.coins).toBe(10);
+  });
+
+  it('exposes the flow localization types', () => {
+    const resolver: FlowCustomLocalizationResolver = (preferred, source) => preferred[0] ?? source.defaultLocale;
+    const builtIn: FlowLocalizationResolver = 'legacy';
+    const system: FlowLocalizationStrategy = 'system';
+    const custom: FlowLocalizationStrategy = { customResolver: resolver, fallbackResolver: 'legacy' };
+    const source: FlowLocalizationSource = { locales: ['en'], defaultLocale: 'en' };
+
+    expect([system, builtIn, typeof custom === 'object' && custom.fallbackResolver]).toStrictEqual([
+      'system',
+      'legacy',
+      'legacy',
+    ]);
+    expect(resolver([], source)).toBe('en');
   });
 });

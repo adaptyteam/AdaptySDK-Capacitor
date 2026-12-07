@@ -66,6 +66,7 @@ interface ResponseRegistry {
   create_web_paywall_url?: components['requests']['CreateWebPaywallUrl.Response'];
   adapty_ui_open_url?: components['requests']['AdaptyUIOpenUrl.Response'];
   adapty_ui_request_app_review?: components['requests']['AdaptyUIRequestAppReview.Response'];
+  flow_view_did_answer_localization?: components['requests']['FlowViewDidAnswerLocalization.Response'];
   adapty_ui_create_flow_view?: components['requests']['AdaptyUICreateFlowView.Response'];
   adapty_ui_present_flow_view?: components['requests']['AdaptyUIPresentFlowView.Response'];
   adapty_ui_dismiss_flow_view?: components['requests']['AdaptyUIDismissFlowView.Response'];
