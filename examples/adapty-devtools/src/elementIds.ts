@@ -49,6 +49,7 @@ export const elementIds = {
   },
   identify: {
     customerUserIdInput: 'identify-customer-user-id-input',
+    obfuscatedAccountIdInput: 'identify-obfuscated-account-id-input',
     submitBtn: 'identify-submit-btn',
   },
   profile: {
@@ -113,6 +114,13 @@ export const elementIds = {
     productPurchaseBtn: (key: string | number) => `flow-product-${key}-purchase-btn`,
     productOpenWebPaywallBtn: (key: string | number) => `flow-product-${key}-open-web-paywall-btn`,
     productCreateWebUrlBtn: (key: string | number) => `flow-product-${key}-create-web-url-btn`,
+  },
+  purchaseParams: {
+    oldSubSelect: 'purchase-params-old-sub-select',
+    replacementModeSelect: 'purchase-params-replacement-mode-select',
+    offerPersonalizedToggle: 'purchase-params-offer-personalized-toggle',
+    offerPersonalizedValue: 'purchase-params-offer-personalized-value',
+    jsonValue: 'purchase-params-json-value',
   },
   onboarding: {
     placementInput: 'onboarding-placement-input',

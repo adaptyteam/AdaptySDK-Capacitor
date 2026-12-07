@@ -102,6 +102,7 @@ document.querySelector('[data-vendor-product-id="my.product"]').id; // flow-prod
 | id | registry path | used in |
 | --- | --- | --- |
 | `identify-customer-user-id-input` | `elementIds.identify.customerUserIdInput` | src/screens/app/App.tsx |
+| `identify-obfuscated-account-id-input` | `elementIds.identify.obfuscatedAccountIdInput` | src/screens/app/App.tsx |
 | `identify-submit-btn` | `elementIds.identify.submitBtn` | src/screens/app/App.tsx |
 
 ## integration
@@ -219,6 +220,16 @@ document.querySelector('[data-vendor-product-id="my.product"]').id; // flow-prod
 | `promoted-use-app-handler-btn` | `elementIds.promoted.useAppHandlerBtn` | src/screens/app/sections/PromotedPurchaseSection.tsx |
 | `promoted-last-product-value` | `elementIds.promoted.lastProductValue` | src/screens/app/sections/PromotedPurchaseSection.tsx |
 | `promoted-buy-btn` | `elementIds.promoted.buyBtn` | src/screens/app/sections/PromotedPurchaseSection.tsx |
+
+## purchaseParams
+
+| id | registry path | used in |
+| --- | --- | --- |
+| `purchase-params-old-sub-select` | `elementIds.purchaseParams.oldSubSelect` | src/screens/app/sections/PurchaseParamsControls.tsx |
+| `purchase-params-replacement-mode-select` | `elementIds.purchaseParams.replacementModeSelect` | src/screens/app/sections/PurchaseParamsControls.tsx |
+| `purchase-params-offer-personalized-toggle` | `elementIds.purchaseParams.offerPersonalizedToggle` | src/screens/app/sections/PurchaseParamsControls.tsx |
+| `purchase-params-offer-personalized-value` | `elementIds.purchaseParams.offerPersonalizedValue` | src/screens/app/sections/PurchaseParamsControls.tsx |
+| `purchase-params-json-value` | `elementIds.purchaseParams.jsonValue` | src/screens/app/sections/PurchaseParamsControls.tsx |
 
 ## refund
 

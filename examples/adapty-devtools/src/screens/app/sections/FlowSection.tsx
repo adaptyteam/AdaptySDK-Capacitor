@@ -3,6 +3,8 @@ import type { AdaptyFlow, AdaptyPaywallProduct, FlowViewController } from '@adap
 import styles from '../App.module.css';
 import { elementIds } from '../../../elementIds';
 import { describeFlowUiSchema } from './describeUiSchema';
+import { PurchaseParamsControls } from './PurchaseParamsControls';
+import type { PurchaseParamsConfig } from '../../../services/purchaseParams';
 import {
   customResolverLog,
   customResolverModes,
@@ -30,6 +32,8 @@ type Props = {
   webPresentations: readonly string[];
   flowView: FlowViewController | null;
   webPaywallUrl: string;
+  purchaseParams: PurchaseParamsConfig;
+  setPurchaseParams: (patch: Partial<PurchaseParamsConfig>) => void;
   appMessageJson: string;
   appMessageOnAppear: boolean;
   appMessageOnCustomAction: boolean;
@@ -79,6 +83,8 @@ export const FlowSection: React.FC<Props> = ({
   webPresentations,
   flowView,
   webPaywallUrl,
+  purchaseParams,
+  setPurchaseParams,
   appMessageJson,
   appMessageOnAppear,
   appMessageOnCustomAction,
@@ -344,6 +350,13 @@ export const FlowSection: React.FC<Props> = ({
           several at once.
         </div>
       )}
+
+      <PurchaseParamsControls
+        isActivated={isActivated}
+        products={products}
+        purchaseParams={purchaseParams}
+        setPurchaseParams={setPurchaseParams}
+      />
 
       <div className={styles.InfoBox}>
         {flow ? (

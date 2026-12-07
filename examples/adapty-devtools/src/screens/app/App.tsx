@@ -9,6 +9,7 @@ import {
   WebPresentation,
   ErrorCodeName,
   AdaptyError,
+  type IdentifyParamsInput,
 } from '@adapty/capacitor';
 import { getApiKey, getIosBundle, getAndroidApplicationId, createLog, parsePlacementIds } from '../../helpers';
 import { useAppContext } from '../../contexts/AppContext';
@@ -37,6 +38,11 @@ import {
   type ExternalAttributionProvider,
 } from '../../services/externalAttribution';
 import { buildActivateParams } from '../../services/activateParams';
+import {
+  buildPurchaseParams,
+  defaultPurchaseParamsConfig,
+  type PurchaseParamsConfig,
+} from '../../services/purchaseParams';
 import type { AdaptyPromotedProduct, AdaptyStoreMessageType } from '@adapty/capacitor';
 import { buyPromotedProduct, subscribeToPromotedPurchase } from '../../services/promotedPurchase';
 import { PromotedPurchaseSection } from './sections/PromotedPurchaseSection';
@@ -125,6 +131,12 @@ const App: React.FC = () => {
   const [appHandlesPromoted, setAppHandlesPromoted] = useState(false);
   const [jwsTransaction, setJwsTransaction] = useState('');
   const [promotedProduct, setPromotedProduct] = useState<AdaptyPromotedProduct | null>(null);
+
+  const [purchaseParams, setPurchaseParamsState] = useState<PurchaseParamsConfig>(defaultPurchaseParamsConfig);
+  const setPurchaseParams = (patch: Partial<PurchaseParamsConfig>) =>
+    setPurchaseParamsState((prev) => ({ ...prev, ...patch }));
+  // Android identify param; empty = not sent
+  const [obfuscatedAccountId, setObfuscatedAccountId] = useState('');
 
   const [appMessageJson, setAppMessageJson] = useState(DEFAULT_APP_MESSAGE_JSON);
   const [appMessageOnAppear, setAppMessageOnAppear] = useState(false);
@@ -525,8 +537,13 @@ const App: React.FC = () => {
     if (!isActivated) return;
 
     try {
-      log('info', 'Making purchase', 'makePurchase', false, { productId: product.vendorProductId, product });
-      const result = await adapty.makePurchase({ product });
+      const params = buildPurchaseParams(purchaseParams);
+      log('info', 'Making purchase', 'makePurchase', false, {
+        productId: product.vendorProductId,
+        params: params ?? 'none',
+        product,
+      });
+      const result = await adapty.makePurchase({ product, ...(params ? { params } : {}) });
 
       const purchaseResult = result;
 
@@ -701,6 +718,16 @@ const App: React.FC = () => {
         <h3 className={styles.SectionTitle}>Identify User</h3>
         <div className={styles.InputGroup}>
           <input
+            id={elementIds.identify.obfuscatedAccountIdInput}
+            type="text"
+            value={obfuscatedAccountId}
+            onChange={(e) => setObfuscatedAccountId(e.target.value)}
+            placeholder="Android obfuscatedAccountId (identify; empty = not sent)"
+            className={styles.Input}
+          />
+        </div>
+        <div className={styles.InputGroup}>
+          <input
             id={elementIds.identify.customerUserIdInput}
             type="text"
             value={customerUserId}
@@ -753,6 +780,8 @@ const App: React.FC = () => {
       webPresentations={webPresentations}
       flowView={flowView}
       webPaywallUrl={webPaywallUrl}
+      purchaseParams={purchaseParams}
+      setPurchaseParams={setPurchaseParams}
       appMessageJson={appMessageJson}
       appMessageOnAppear={appMessageOnAppear}
       appMessageOnCustomAction={appMessageOnCustomAction}
@@ -924,21 +953,13 @@ const App: React.FC = () => {
     }
 
     try {
-      log('info', 'Identifying user', 'identify', false, { customerUserId });
+      const obfuscated = obfuscatedAccountId.trim();
+      const params: IdentifyParamsInput | undefined = obfuscated
+        ? { android: { obfuscatedAccountId: obfuscated } }
+        : undefined;
+      log('info', 'Identifying user', 'identify', false, { customerUserId, params: params ?? 'none' });
       if (isActivated) {
-        // You can optionally pass identity parameters:
-        // await adapty.identify({
-        //   customerUserId: customerUserId.trim(),
-        //   params: {
-        //     ios: {
-        //       appAccountToken: '550e8400-e29b-41d4-a716-446655440000' // Test UUID matching activate
-        //     },
-        //     android: {
-        //       obfuscatedAccountId: 'test-obfuscated-account-id-12345' // Test obfuscated ID matching activate
-        //     }
-        //   }
-        // });
-        await adapty.identify({ customerUserId: customerUserId.trim() });
+        await adapty.identify({ customerUserId: customerUserId.trim(), ...(params ? { params } : {}) });
         setResult(`User identified successfully with ID: ${customerUserId.trim()}`);
         await fetchProfile();
       } else {
@@ -1204,6 +1225,7 @@ const App: React.FC = () => {
         localization={flowLocalization}
         loadTimeout={flowViewLoadTimeout}
         flowView={flowView}
+        purchaseParams={purchaseParams}
         appMessageJson={appMessageJson}
         appMessageOnAppear={appMessageOnAppear}
         appMessageOnCustomAction={appMessageOnCustomAction}

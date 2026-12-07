@@ -21,6 +21,7 @@ import {
   toFlowMessageValue,
 } from './appMessage.ts';
 import { buildLocalizationParams, describeLocalization, FlowLocalizationConfig } from './flowLocalization.ts';
+import { buildProductPurchaseParams, PurchaseParamsConfig } from '../../../services/purchaseParams.ts';
 
 // Custom action id reserved for diagnostics of edited bundle scripts: never answered.
 const DIAG_CUSTOM_ACTION_ID = 'diag';
@@ -38,6 +39,7 @@ type Props = {
   // createFlowView loadTimeoutMs; empty keeps the SDK default
   loadTimeout: string;
   flowView: FlowViewController | null;
+  purchaseParams: PurchaseParamsConfig;
   appMessageJson: string;
   appMessageOnAppear: boolean;
   appMessageOnCustomAction: boolean;
@@ -60,6 +62,7 @@ export const FlowController = forwardRef<FlowControllerRef, Props>(function Flow
     localization,
     loadTimeout,
     flowView,
+    purchaseParams,
     appMessageJson,
     appMessageOnAppear,
     appMessageOnCustomAction,
@@ -133,10 +136,16 @@ export const FlowController = forwardRef<FlowControllerRef, Props>(function Flow
         apple_icon_image: { type: 'image' as const, base64: APPLE_ICON_IMAGE_BASE64 },
       } satisfies Record<string, AdaptyCustomAsset>;
 
+      const productPurchaseParams = buildProductPurchaseParams(flow, purchaseParams);
+      if (productPurchaseParams) {
+        log('info', 'Flow view product purchase params', 'presentFlow', false, { productPurchaseParams });
+      }
+
       const loadTimeoutMs = Number(loadTimeout);
       const view = await createFlowView(flow, {
         customTags,
         customAssets,
+        ...(productPurchaseParams ? { productPurchaseParams } : {}),
         ...buildLocalizationParams(localization, (message, params) =>
           log('info', message, 'flow.customLocalizationResolver', false, params),
         ),
@@ -342,6 +351,7 @@ export const FlowController = forwardRef<FlowControllerRef, Props>(function Flow
     localization,
     loadTimeout,
     flowView,
+    purchaseParams,
     appMessageJson,
     appMessageBeforePresent,
   ]);
