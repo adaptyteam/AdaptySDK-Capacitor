@@ -1,6 +1,6 @@
 import React from 'react';
 import { Clipboard } from '@capacitor/clipboard';
-import { JsLog, formatDate } from '../../../helpers';
+import { JsLog, formatDate, safeStringify } from '../../../helpers';
 import styles from './LogPayload.module.css';
 import { useParams } from 'react-router-dom';
 import { useLogs } from '../../../contexts/LogsContext.tsx';
@@ -52,16 +52,7 @@ function LogPayload({ onBack }: LogPayloadProps) {
       return <span className={styles.BooleanValue}>{value.toString()}</span>;
     }
     if (typeof value === 'object') {
-      const serializedObject = JSON.stringify(
-        value,
-        (_key, val) => {
-          if (typeof val === 'function') {
-            return `[Function: ${val.name || 'anonymous'}]`;
-          }
-          return val;
-        },
-        2,
-      );
+      const serializedObject = safeStringify(value, 2);
 
       return <pre className={styles.ObjectValue}>{serializedObject}</pre>;
     }
@@ -87,7 +78,7 @@ function LogPayload({ onBack }: LogPayloadProps) {
 
   const handleCopyParams = async () => {
     if (log?.params) {
-      const serializedParams = JSON.stringify(log.params, null, 2);
+      const serializedParams = safeStringify(log.params, 2);
       await Clipboard.write({
         string: serializedParams,
       });

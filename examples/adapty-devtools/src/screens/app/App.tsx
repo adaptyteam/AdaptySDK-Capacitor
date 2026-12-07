@@ -31,10 +31,12 @@ import { RefundSection } from './sections/RefundSection';
 import { IntegrationSection } from './sections/IntegrationSection';
 import { ReportTransactionSection } from './sections/ReportTransactionSection';
 import {
+  buildAttributionPayload,
   CUSTOM_ATTRIBUTION_PAYLOAD,
   PROVIDER_ATTRIBUTION_PAYLOAD,
   sendCustomAttribution,
   sendProviderAttribution,
+  type AttributionPayloadKind,
   type ExternalAttributionProvider,
 } from '../../services/externalAttribution';
 import { buildActivateParams } from '../../services/activateParams';
@@ -135,6 +137,7 @@ const App: React.FC = () => {
   const [purchaseParams, setPurchaseParamsState] = useState<PurchaseParamsConfig>(defaultPurchaseParamsConfig);
   const setPurchaseParams = (patch: Partial<PurchaseParamsConfig>) =>
     setPurchaseParamsState((prev) => ({ ...prev, ...patch }));
+  const [attributionPayloadKind, setAttributionPayloadKind] = useState<AttributionPayloadKind>('valid');
   // Android identify param; empty = not sent
   const [obfuscatedAccountId, setObfuscatedAccountId] = useState('');
 
@@ -378,41 +381,54 @@ const App: React.FC = () => {
     }
   };
 
+  // A payload JSON.stringify rejects (cyclic) fails in JS before the bridge call: no request
   const updateCustomAttribution = async () => {
     if (!isActivated) return;
 
+    const payloadKind = attributionPayloadKind;
     try {
+      const attribution = buildAttributionPayload(payloadKind, CUSTOM_ATTRIBUTION_PAYLOAD);
       log('info', 'Updating attribution', 'updateExternalAttribution', false, {
         provider: 'custom',
-        attribution: CUSTOM_ATTRIBUTION_PAYLOAD,
+        payloadKind,
+        attribution,
       });
-      await sendCustomAttribution();
-      setResult('Attribution updated successfully (custom)');
+      await sendCustomAttribution(attribution);
+      log('info', 'Attribution updated', 'updateExternalAttribution', false, { provider: 'custom', payloadKind });
+      setResult(`Attribution updated successfully (custom, payload: ${payloadKind})`);
     } catch (error) {
       log('error', 'Error updating attribution', 'updateExternalAttribution', false, {
         error: String(error),
+        errorType: error instanceof AdaptyError ? `AdaptyError ${error.adaptyCode}` : (error as Error)?.name,
         provider: 'custom',
+        payloadKind,
       });
-      setResult(`Error updating attribution: ${error}`);
+      setResult(`Error updating attribution (custom, payload: ${payloadKind}): ${error}`);
     }
   };
 
   const updateProviderAttribution = async (provider: ExternalAttributionProvider) => {
     if (!isActivated) return;
 
+    const payloadKind = attributionPayloadKind;
     try {
+      const attribution = buildAttributionPayload(payloadKind, PROVIDER_ATTRIBUTION_PAYLOAD);
       log('info', 'Updating attribution', 'updateExternalAttribution', false, {
         provider,
-        attribution: PROVIDER_ATTRIBUTION_PAYLOAD,
+        payloadKind,
+        attribution,
       });
-      await sendProviderAttribution(provider);
-      setResult(`Attribution updated successfully (${provider})`);
+      await sendProviderAttribution(provider, attribution);
+      log('info', 'Attribution updated', 'updateExternalAttribution', false, { provider, payloadKind });
+      setResult(`Attribution updated successfully (${provider}, payload: ${payloadKind})`);
     } catch (error) {
       log('error', 'Error updating attribution', 'updateExternalAttribution', false, {
         error: String(error),
+        errorType: error instanceof AdaptyError ? `AdaptyError ${error.adaptyCode}` : (error as Error)?.name,
         provider,
+        payloadKind,
       });
-      setResult(`Error updating attribution: ${error}`);
+      setResult(`Error updating attribution (${provider}, payload: ${payloadKind}): ${error}`);
     }
   };
 
@@ -1155,6 +1171,8 @@ const App: React.FC = () => {
       restorePurchases={restorePurchases}
       updateCustomAttribution={updateCustomAttribution}
       updateProviderAttribution={updateProviderAttribution}
+      attributionPayloadKind={attributionPayloadKind}
+      setAttributionPayloadKind={setAttributionPayloadKind}
       presentCodeRedemptionSheet={presentCodeRedemptionSheet}
       setLogLevel={setLogLevel}
       testSetFallback={testSetFallback}

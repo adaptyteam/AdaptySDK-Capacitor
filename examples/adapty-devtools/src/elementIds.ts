@@ -184,6 +184,7 @@ export const elementIds = {
     restorePurchasesBtn: 'other-restore-purchases-btn',
     updateCustomAttributionBtn: 'other-update-custom-attribution-btn',
     updateProviderAttributionBtn: (key: string | number) => `other-update-attribution-${key}-btn`,
+    attributionPayloadSelect: 'other-attribution-payload-select',
     codeRedemptionBtn: 'other-code-redemption-btn',
     setLogLevelBtn: 'other-set-log-level-btn',
     setFallbackBtn: 'other-set-fallback-btn',

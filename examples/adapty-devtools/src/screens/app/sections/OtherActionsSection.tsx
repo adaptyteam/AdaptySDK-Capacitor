@@ -3,6 +3,8 @@ import styles from '../App.module.css';
 import { ButtonGroup } from '../components/ButtonGroup';
 import { elementIds } from '../../../elementIds';
 import {
+  ATTRIBUTION_PAYLOAD_KINDS,
+  type AttributionPayloadKind,
   EXTERNAL_ATTRIBUTION_LABELS,
   EXTERNAL_ATTRIBUTION_PROVIDERS,
   type ExternalAttributionProvider,
@@ -13,6 +15,8 @@ type Props = {
   restorePurchases: () => Promise<void>;
   updateCustomAttribution: () => Promise<void>;
   updateProviderAttribution: (provider: ExternalAttributionProvider) => Promise<void>;
+  attributionPayloadKind: AttributionPayloadKind;
+  setAttributionPayloadKind: (kind: AttributionPayloadKind) => void;
   presentCodeRedemptionSheet: () => Promise<void>;
   setLogLevel: () => Promise<void>;
   testSetFallback: () => Promise<void>;
@@ -28,6 +32,8 @@ export const OtherActionsSection: React.FC<Props> = ({
   restorePurchases,
   updateCustomAttribution,
   updateProviderAttribution,
+  attributionPayloadKind,
+  setAttributionPayloadKind,
   presentCodeRedemptionSheet,
   setLogLevel,
   testSetFallback,
@@ -40,6 +46,22 @@ export const OtherActionsSection: React.FC<Props> = ({
   return (
     <div className={styles.Section}>
       <h3 className={styles.SectionTitle}>Other Actions</h3>
+
+      <div className={styles.InputGroup}>
+        <select
+          id={elementIds.otherActions.attributionPayloadSelect}
+          value={attributionPayloadKind}
+          onChange={(e) => setAttributionPayloadKind(e.target.value as AttributionPayloadKind)}
+          className={styles.Input}
+          disabled={!isActivated}
+        >
+          {ATTRIBUTION_PAYLOAD_KINDS.map((kind) => (
+            <option key={kind} value={kind}>
+              attribution payload: {kind}
+            </option>
+          ))}
+        </select>
+      </div>
 
       <ButtonGroup>
         <button
