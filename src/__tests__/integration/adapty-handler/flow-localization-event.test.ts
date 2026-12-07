@@ -4,12 +4,16 @@
  * A flow view being created asks the JS custom localization resolver; the SDK
  * answers with flow_view_did_answer_localization, omitting `result` whenever
  * there is no answer so native falls back to its own resolver.
+ *
+ * Views are created with `FlowViewController.create` on the activated instance,
+ * so one instance both answers asks and creates views, as in production.
  */
 import { Adapty } from 'adapty';
 import { Log } from 'logger';
 import type { AdaptyFlow } from 'types';
 import type { components } from 'types/api';
-import { createFlowView } from 'ui-builder/create-flow-view';
+import { flowLocalizationRegistry } from 'ui-builder/flow-localization-registry';
+import { FlowViewController } from 'ui-builder/flow-view-controller';
 
 import {
   ACTIVATE_RESPONSE_SUCCESS,
@@ -41,6 +45,17 @@ const WARNING = (reason: string) =>
 
 /** Lets un-awaited promise chains settle. */
 const flush = () => new Promise((resolve) => setTimeout(resolve, 10));
+
+/** A promise the test settles explicitly. */
+const gate = () => {
+  let release!: () => void;
+  const promise = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  return { promise, release };
+};
+
+const isPending = (promise: Promise<unknown>) => Promise.race([promise.then(() => false), flush().then(() => true)]);
 
 describe('Adapty - Flow Localization Event (Bridge Integration)', () => {
   let adapty: Adapty;
@@ -75,6 +90,9 @@ describe('Adapty - Flow Localization Event (Bridge Integration)', () => {
       extractNativeRequest<AnswerRequest>({ nativeModule: nativeMock, callIndex }),
     );
 
+  const subscribeWarns = () =>
+    warn.mock.calls.filter(([funcName]) => funcName === 'ensureFlowLocalizationSubscription');
+
   const resolverWarns = () => warn.mock.calls.filter(([funcName]) => funcName === ASK);
 
   const expectWarnedOnce = (reason: string) => {
@@ -82,6 +100,24 @@ describe('Adapty - Flow Localization Event (Bridge Integration)', () => {
     const [, message, params] = resolverWarns()[0]!;
     expect(message()).toBe(WARNING(reason));
     expect(params()).toMatchObject({ reason, eventId: 'evt-1' });
+  };
+
+  const createView = (flow: AdaptyFlow, params: Parameters<typeof FlowViewController.create>[1], on = adapty) =>
+    FlowViewController.create(flow, params, on);
+
+  /** Native asks the resolver of each create request before answering it. */
+  const askOnCreate = (resolverIdToEventData: (resolverId: string) => Partial<AskEvent> = () => ({})) => {
+    const respond = nativeMock.handleMethodCall.getMockImplementation()!;
+    nativeMock.handleMethodCall.mockImplementation(async (options) => {
+      if (options.methodName === 'adapty_ui_create_flow_view') {
+        const resolverId = (JSON.parse(options.args) as CreateFlowViewRequest).localization_strategy.custom_id;
+        if (resolverId) {
+          emitAsk({ resolver_id: resolverId, ...resolverIdToEventData(resolverId) });
+          await flush();
+        }
+      }
+      return respond(options);
+    });
   };
 
   const getFlow = async (): Promise<AdaptyFlow> => {
@@ -131,7 +167,7 @@ describe('Adapty - Flow Localization Event (Bridge Integration)', () => {
       return respond(options);
     });
 
-    await createFlowView(flow, { preferredLocales: ['pt-BR'], localizationStrategy: { customResolver } });
+    await createView(flow, { preferredLocales: ['pt-BR'], localizationStrategy: { customResolver } });
 
     expect(customResolver).toHaveBeenCalledWith(['pt-BR'], { locales: ['en', 'pt-BR'], defaultLocale: 'en' });
     expect(answers()).toStrictEqual([
@@ -151,7 +187,7 @@ describe('Adapty - Flow Localization Event (Bridge Integration)', () => {
       return respond(options);
     });
 
-    await createFlowView(flow, { preferredLocales: [], localizationStrategy: { customResolver: () => undefined } });
+    await createView(flow, { preferredLocales: [], localizationStrategy: { customResolver: () => undefined } });
 
     expect(answers()).toStrictEqual([{ method: 'flow_view_did_answer_localization', event_id: 'evt-1' }]);
     expect(resolverWarns()).toHaveLength(0);
@@ -170,7 +206,7 @@ describe('Adapty - Flow Localization Event (Bridge Integration)', () => {
         return respond(options);
       });
 
-      await createFlowView(flow, {
+      await createView(flow, {
         preferredLocales: [],
         localizationStrategy: { customResolver: customResolver as () => string },
       });
@@ -243,21 +279,28 @@ describe('Adapty - Flow Localization Event (Bridge Integration)', () => {
     ['in-flight activation', {}],
     ['__ignoreActivationOnFastRefresh', { __ignoreActivationOnFastRefresh: true }],
     ['deferred activation', { __debugDeferActivation: true }],
-  ])('subscribes once across racing activate calls: %s', async (_path, params) => {
+  ] as const)('subscribes once across racing activate calls: %s', async (path, params) => {
+    const flow = await getFlow();
     resetTestEmitter();
     nativeMock.addListener.mockClear();
 
-    let releaseSubscribe!: () => void;
-    const subscribeAcknowledged = new Promise<void>((resolve) => {
-      releaseSubscribe = resolve;
-    });
+    const subscribeAck = gate();
+    const activateAck = gate();
     nativeMock.addListener.mockImplementation(async (eventName, listener) => {
       const handle = await subscribe(eventName, listener);
       if (eventName === ASK) {
-        await subscribeAcknowledged;
+        await subscribeAck.promise;
       }
       return handle;
     });
+    const respond = nativeMock.handleMethodCall.getMockImplementation()!;
+    nativeMock.handleMethodCall.mockImplementation(async (options) => {
+      if (options.methodName === 'activate') {
+        await activateAck.promise;
+      }
+      return respond(options);
+    });
+    askOnCreate();
 
     const racingAdapty = new Adapty();
     const options = { apiKey: 'test_api_key', params: { logLevel: 'error' as const, ...params } };
@@ -266,19 +309,45 @@ describe('Adapty - Flow Localization Event (Bridge Integration)', () => {
     const second = racingAdapty.activate(options);
     await flush();
 
-    releaseSubscribe();
-    if (!('__debugDeferActivation' in params)) {
-      await Promise.all([first, second]);
-    }
-    await flush();
-
+    // Both calls wait on the one pending subscribe, before any activation branch
     expect(askSubscriptions()).toHaveLength(1);
+    expect(callsOf('activate')).toHaveLength(0);
 
-    nativeMock.handleMethodCall.mockClear();
-    emitAsk();
+    subscribeAck.release();
     await flush();
 
-    expect(answers()).toHaveLength(1);
+    if (path === 'in-flight activation') {
+      // The first call activates, the second waits for it
+      expect(callsOf('activate')).toHaveLength(1);
+      expect(await isPending(second)).toBe(true);
+      activateAck.release();
+      await Promise.all([first, second]);
+      expect(callsOf('is_activated')).toHaveLength(0);
+    } else if (path === '__ignoreActivationOnFastRefresh') {
+      await Promise.all([first, second]);
+      expect(callsOf('is_activated')).toHaveLength(2);
+    } else {
+      // Held until a blocked call; the later call replaces the held activation
+      expect(callsOf('activate')).toHaveLength(0);
+      expect(await isPending(first)).toBe(true);
+      expect(await isPending(second)).toBe(true);
+      activateAck.release();
+    }
+
+    const view = createView(
+      flow,
+      { preferredLocales: ['pt-BR'], localizationStrategy: { customResolver: () => 'pt' } },
+      racingAdapty,
+    );
+    await expect(view).resolves.toBeInstanceOf(FlowViewController);
+    if (path === 'deferred activation') {
+      await expect(second).resolves.toBeUndefined();
+      expect(await isPending(first)).toBe(true);
+    }
+
+    expect(callsOf('activate')).toHaveLength(path === '__ignoreActivationOnFastRefresh' ? 0 : 1);
+    expect(askSubscriptions()).toHaveLength(1);
+    expect(answers()).toStrictEqual([{ method: 'flow_view_did_answer_localization', event_id: 'evt-1', result: 'pt' }]);
     await cleanupAdapty(racingAdapty);
   });
 
@@ -295,7 +364,7 @@ describe('Adapty - Flow Localization Event (Bridge Integration)', () => {
     await expect(retryingAdapty.activate({ apiKey: 'test_api_key', params: { logLevel: 'error' } })).resolves.toBe(
       undefined,
     );
-    expect(warn.mock.calls.filter(([funcName]) => funcName === 'activate')).toHaveLength(1);
+    expect(subscribeWarns()).toHaveLength(1);
 
     await retryingAdapty.activate({ apiKey: 'test_api_key', params: { logLevel: 'error' } });
     expect(askSubscriptions()).toHaveLength(2);
@@ -306,6 +375,98 @@ describe('Adapty - Flow Localization Event (Bridge Integration)', () => {
 
     expect(answers()).toHaveLength(1);
     await cleanupAdapty(retryingAdapty);
+  });
+
+  it('resubscribes before creating a view with a custom resolver', async () => {
+    const flow = await getFlow();
+    resetTestEmitter();
+    nativeMock.addListener.mockClear();
+    nativeMock.addListener.mockImplementation((eventName, listener) =>
+      eventName === ASK && askSubscriptions().length === 1
+        ? Promise.reject(new Error('subscribe failed'))
+        : subscribe(eventName, listener),
+    );
+
+    const recoveringAdapty = new Adapty();
+    await recoveringAdapty.activate({ apiKey: 'test_api_key', params: { logLevel: 'error' } });
+    expect(subscribeWarns()).toHaveLength(1);
+    nativeMock.handleMethodCall.mockClear();
+    askOnCreate();
+
+    const customResolver = jest.fn(() => 'pt');
+    await createView(flow, { preferredLocales: ['pt-BR'], localizationStrategy: { customResolver } }, recoveringAdapty);
+
+    expect(askSubscriptions()).toHaveLength(2);
+    expect(callsOf('activate')).toHaveLength(0);
+    expect(customResolver).toHaveBeenCalledTimes(1);
+    expect(answers()).toStrictEqual([{ method: 'flow_view_did_answer_localization', event_id: 'evt-1', result: 'pt' }]);
+    await cleanupAdapty(recoveringAdapty);
+  });
+
+  describe('when resubscribing fails at create', () => {
+    let failingAdapty: Adapty;
+    let flow: AdaptyFlow;
+    let register: jest.SpyInstance;
+
+    beforeEach(async () => {
+      flow = await getFlow();
+      resetTestEmitter();
+      nativeMock.addListener.mockClear();
+      nativeMock.addListener.mockImplementation((eventName, listener) =>
+        eventName === ASK ? Promise.reject(new Error('subscribe failed')) : subscribe(eventName, listener),
+      );
+      failingAdapty = new Adapty();
+      await failingAdapty.activate({ apiKey: 'test_api_key', params: { logLevel: 'error' } });
+      nativeMock.handleMethodCall.mockClear();
+      register = jest.spyOn(flowLocalizationRegistry, 'register');
+    });
+
+    afterEach(async () => {
+      register.mockRestore();
+      await cleanupAdapty(failingAdapty);
+    });
+
+    it.each([
+      ['legacy', 'legacy'],
+      [undefined, 'auto'],
+    ] as const)('sends the fallback resolver (%s) without custom_id', async (fallbackResolver, expected) => {
+      const customResolver = jest.fn(() => 'pt');
+
+      await expect(
+        createView(
+          flow,
+          {
+            preferredLocales: [],
+            localizationStrategy: { customResolver, ...(fallbackResolver && { fallbackResolver }) },
+          },
+          failingAdapty,
+        ),
+      ).resolves.toBeInstanceOf(FlowViewController);
+
+      const [createCall] = callsOf('adapty_ui_create_flow_view');
+      const request = extractNativeRequest<CreateFlowViewRequest>({ nativeModule: nativeMock, callIndex: createCall });
+      expect(request.localization_strategy).toStrictEqual({ resolver: expected });
+      expect(register).not.toHaveBeenCalled();
+      expect(customResolver).not.toHaveBeenCalled();
+      // One at activate, one at create
+      expect(askSubscriptions()).toHaveLength(2);
+      const skipped = warn.mock.calls.filter(([funcName]) => funcName === 'adapty_ui_create_flow_view');
+      expect(skipped).toHaveLength(1);
+      expect(skipped[0]![1]()).toBe(
+        `Custom localization resolver is skipped: the SDK could not subscribe to flow localization asks; the ${expected} resolver is used.`,
+      );
+    });
+
+    it('still rejects invalid preferredLocales with encodingFailed', async () => {
+      await expect(
+        createView(
+          flow,
+          { preferredLocales: [1] as never, localizationStrategy: { customResolver: () => 'pt' } },
+          failingAdapty,
+        ),
+      ).rejects.toMatchObject({ adaptyCode: 2009 });
+      expect(callsOf('adapty_ui_create_flow_view')).toHaveLength(0);
+    });
   });
 
   it('keeps answering after removeAllListeners', async () => {
@@ -344,8 +505,8 @@ describe('Adapty - Flow Localization Event (Bridge Integration)', () => {
     });
 
     await Promise.all([
-      createFlowView(flow, { preferredLocales: [], localizationStrategy: { customResolver: () => 'en' } }),
-      createFlowView(flow, { preferredLocales: [], localizationStrategy: { customResolver: () => 'es' } }),
+      createView(flow, { preferredLocales: [], localizationStrategy: { customResolver: () => 'en' } }),
+      createView(flow, { preferredLocales: [], localizationStrategy: { customResolver: () => 'es' } }),
     ]);
 
     expect(answers()).toStrictEqual([

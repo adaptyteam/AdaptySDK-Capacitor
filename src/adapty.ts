@@ -215,7 +215,7 @@ export class Adapty implements AdaptyPlugin {
     // there would leave those paths deaf to the event.
     await this.addPromotedPurchaseListener();
     // Same reason: a flow view asks its custom localization resolver over an event
-    await this.subscribeToFlowLocalizationAsks();
+    await this.ensureFlowLocalizationSubscription();
 
     // Prevent multiple activations
     if (this.activating) {
@@ -284,12 +284,24 @@ export class Adapty implements AdaptyPlugin {
     }
   }
 
-  /** A failure must not fail activation: custom resolvers then fall back to the built-in one. */
-  private async subscribeToFlowLocalizationAsks(): Promise<void> {
+  /**
+   * Subscribes to flow localization asks unless a subscription is live.
+   *
+   * @remarks
+   * Called on activation and before creating a flow view with a custom
+   * resolver, so one failed attempt is retried. A failure must not fail either
+   * call: custom resolvers then fall back to the built-in one.
+   *
+   * @returns whether a live subscription exists.
+   * @internal
+   */
+  async ensureFlowLocalizationSubscription(): Promise<boolean> {
     try {
       await this.flowLocalizationResponder.subscribe();
+      return true;
     } catch (error) {
-      Log.warn('activate', () => `Failed to subscribe to flow localization asks: ${error}`);
+      Log.warn('ensureFlowLocalizationSubscription', () => `Failed to subscribe to flow localization asks: ${error}`);
+      return false;
     }
   }
 

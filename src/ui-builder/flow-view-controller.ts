@@ -78,13 +78,25 @@ export class FlowViewController {
 
     const flowCoder = coderFactory.createFlowCoder();
     const paramsCoder = coderFactory.createUiCreateFlowViewParamsCoder();
-    const paramsWithDefaults: CreateFlowViewParamsInput = {
+    let paramsWithDefaults: CreateFlowViewParamsInput = {
       ...DEFAULT_PARAMS,
       ...params,
     };
 
     // Native asks the resolver only while the view is being created
-    const customResolver = getFlowCustomLocalizationResolver(paramsWithDefaults.localizationStrategy);
+    const strategy = paramsWithDefaults.localizationStrategy;
+    let customResolver = getFlowCustomLocalizationResolver(strategy);
+    if (customResolver && !(await adaptyPlugin.ensureFlowLocalizationSubscription())) {
+      // Without a custom_id native does not wait for an answer nobody would send
+      const fallbackResolver = (typeof strategy === 'object' && strategy.fallbackResolver) || 'auto';
+      Log.warn(
+        methodKey,
+        () =>
+          `Custom localization resolver is skipped: the SDK could not subscribe to flow localization asks; the ${fallbackResolver} resolver is used.`,
+      );
+      paramsWithDefaults = { ...paramsWithDefaults, localizationStrategy: fallbackResolver };
+      customResolver = undefined;
+    }
     const customLocalizationResolverId = customResolver ? flowLocalizationRegistry.register(customResolver) : undefined;
 
     let result: AdaptyUiView;

@@ -5,9 +5,9 @@
 ### `adapty-handler/` — Bridge Protocol Tests
 Tests SDK method communication with native: JS (camelCase) → encode → snake_case JSON → Capacitor bridge → decode → JS.
 Uses `NativeModuleMock` spy to verify exact request format and response parsing.
-**153 tests** across 19 test files covering all major SDK methods:
+**157 tests** across 19 test files covering all major SDK methods:
 - activation (37 tests), attribution (6), configuration (6), event-listeners (5)
-- flow (11), flow-localization-event (16), installation (4), ios-specific (6), onboarding (7)
+- flow (11), flow-localization-event (20), installation (4), ios-specific (6), onboarding (7)
 - preload (6), products (8), profile (6), promoted-purchase-event (10), purchase (6)
 - purchase-event (1), restore-purchases (1), store-messages (9), user-management (3), web-paywall (5)
 
@@ -21,7 +21,9 @@ calls and a `removeAllListeners()` that overlaps an unresolved subscribe.
 `flow_view_did_ask_localization` is answered with one
 `flow_view_did_answer_localization` routed by `resolver_id`, without `result`
 when there is no valid answer. The ask subscription is made once across racing
-`activate()` calls, retried after a failure and kept by `removeAllListeners()`.
+`activate()` calls, retried after a failure (by the next `activate()` or before
+a view with a custom resolver is created; if that fails too, the create request
+uses the fallback resolver without `custom_id`) and kept by `removeAllListeners()`.
 
 Counts are a snapshot; regenerate them with
 `npx jest src/__tests__/integration/ --json` when suites change.
@@ -93,8 +95,8 @@ JS API call (camelCase)
 
 ## Running Tests
 ```bash
-npx jest src/__tests__/integration/                   # All integration tests (187 tests)
-npx jest src/__tests__/integration/adapty-handler/    # Bridge protocol tests (153 tests)
+npx jest src/__tests__/integration/                   # All integration tests (191 tests)
+npx jest src/__tests__/integration/adapty-handler/    # Bridge protocol tests (157 tests)
 npx jest src/__tests__/integration/ui-builder/        # UI ViewController tests (34 tests)
 npx jest src/__tests__/integration/adapty-handler/activation.test.ts  # Just activation
 ```
