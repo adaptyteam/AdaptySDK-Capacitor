@@ -21,6 +21,10 @@
 		67C3D33009CF4928F4C50085 /* Walter_White.png in Resources */ = {isa = PBXBuildFile; fileRef = 240365767E54AB69BDD21848 /* Walter_White.png */; };
 		A79417CCF37C6E085F058A45 /* landscape.png in Resources */ = {isa = PBXBuildFile; fileRef = CC297F78C3A62B114A566535 /* landscape.png */; };
 		E1B9AC282E3760B10061BA8F /* AdaptyDemoApp.storekit in Resources */ = {isa = PBXBuildFile; fileRef = E1B9AC272E3760B10061BA8F /* AdaptyDemoApp.storekit */; };
+		553CD5CDAE92629CE16D61CD /* Inter-Italic-Variable.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 09E64300CB69D29269EEFEB0 /* Inter-Italic-Variable.ttf */; };
+		CA3A425BD8EDE1428D4D533E /* Inter-Variable.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A680C41EFB51AE74BE8160AA /* Inter-Variable.ttf */; };
+		F2A440F1636A4DD4878AC959 /* Montserrat-Italic-Variable.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 83683E08F0FE9AE5DE779ADD /* Montserrat-Italic-Variable.ttf */; };
+		6B4C64DA08A8EF287C83F6C2 /* Montserrat-Variable.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 944F3F6279E3A16B73336D95 /* Montserrat-Variable.ttf */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -40,6 +44,10 @@
 		C280AA658D53499D917B35B4 /* demo_video.mp4 */ = {isa = PBXFileReference; includeInIndex = 1; path = demo_video.mp4; sourceTree = "<group>"; };
 		CC297F78C3A62B114A566535 /* landscape.png */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = image.png; path = landscape.png; sourceTree = "<group>"; };
 		E1B9AC272E3760B10061BA8F /* AdaptyDemoApp.storekit */ = {isa = PBXFileReference; lastKnownFileType = text; path = AdaptyDemoApp.storekit; sourceTree = "<group>"; };
+		09E64300CB69D29269EEFEB0 /* Inter-Italic-Variable.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Inter-Italic-Variable.ttf"; sourceTree = "<group>"; };
+		A680C41EFB51AE74BE8160AA /* Inter-Variable.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Inter-Variable.ttf"; sourceTree = "<group>"; };
+		83683E08F0FE9AE5DE779ADD /* Montserrat-Italic-Variable.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Montserrat-Italic-Variable.ttf"; sourceTree = "<group>"; };
+		944F3F6279E3A16B73336D95 /* Montserrat-Variable.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Montserrat-Variable.ttf"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -77,6 +85,7 @@
 				50379B222058CBB4000EE86E /* capacitor.config.json */,
 				504EC3071FED79650016851F /* AppDelegate.swift */,
 				C3E1A0032F00C0DE00A1B2C3 /* CustomElements */,
+				7138C3B1FFC5749EAE59BFA7 /* Fonts */,
 				504EC30B1FED79650016851F /* Main.storyboard */,
 				504EC30E1FED79650016851F /* Assets.xcassets */,
 				504EC3101FED79650016851F /* LaunchScreen.storyboard */,
@@ -98,6 +107,17 @@
 				C3E1A0022F00C0DE00A1B2C3 /* DevtoolsCustomElements.swift */,
 			);
 			path = CustomElements;
+			sourceTree = "<group>";
+		};
+		7138C3B1FFC5749EAE59BFA7 /* Fonts */ = {
+			isa = PBXGroup;
+			children = (
+				09E64300CB69D29269EEFEB0 /* Inter-Italic-Variable.ttf */,
+				A680C41EFB51AE74BE8160AA /* Inter-Variable.ttf */,
+				83683E08F0FE9AE5DE779ADD /* Montserrat-Italic-Variable.ttf */,
+				944F3F6279E3A16B73336D95 /* Montserrat-Variable.ttf */,
+			);
+			path = Fonts;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -176,6 +196,10 @@
 				67C3D33009CF4928F4C50085 /* Walter_White.png in Resources */,
 				A79417CCF37C6E085F058A45 /* landscape.png in Resources */,
 				03D680B993AE5A2F120DF263 /* demo_video.mp4 in Resources */,
+				553CD5CDAE92629CE16D61CD /* Inter-Italic-Variable.ttf in Resources */,
+				CA3A425BD8EDE1428D4D533E /* Inter-Variable.ttf in Resources */,
+				F2A440F1636A4DD4878AC959 /* Montserrat-Italic-Variable.ttf in Resources */,
+				6B4C64DA08A8EF287C83F6C2 /* Montserrat-Variable.ttf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
