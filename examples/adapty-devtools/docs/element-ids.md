@@ -59,6 +59,7 @@ document.querySelector('[data-vendor-product-id="my.product"]').id; // flow-prod
 | `flow-custom-resolver-reset-btn` | `elementIds.flow.customResolverResetBtn` | src/screens/app/sections/FlowSection.tsx |
 | `flow-view-load-timeout-input` | `elementIds.flow.viewLoadTimeoutInput` | src/screens/app/sections/FlowSection.tsx |
 | `flow-custom-tags-textarea` | `elementIds.flow.customTagsTextarea` | src/screens/app/sections/FlowSection.tsx |
+| `flow-omit-asset-select` | `elementIds.flow.omitAssetSelect` | src/screens/app/sections/FlowSection.tsx |
 | `flow-app-message-textarea` | `elementIds.flow.appMessageTextarea` | src/screens/app/sections/FlowSection.tsx |
 | `flow-send-app-message-btn` | `elementIds.flow.sendAppMessageBtn` | src/screens/app/sections/FlowSection.tsx |
 | `flow-app-message-on-appear-toggle` | `elementIds.flow.appMessageOnAppearToggle` | src/screens/app/sections/FlowSection.tsx |

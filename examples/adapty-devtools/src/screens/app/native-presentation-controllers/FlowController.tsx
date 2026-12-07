@@ -2,7 +2,6 @@ import { forwardRef, useImperativeHandle, useRef } from 'react';
 import {
   adapty,
   createFlowView,
-  AdaptyCustomAsset,
   AdaptyError,
   ErrorCodeName,
   AdaptyFlow,
@@ -10,7 +9,6 @@ import {
   FlowViewController,
   FlowEventHandlers,
 } from '@adapty/capacitor';
-import { APPLE_ICON_IMAGE_BASE64 } from '../../../assets/base64-data.ts';
 import { showSuccessToast } from '../../../utils/toast.ts';
 import {
   AppMessageSendResult,
@@ -22,6 +20,7 @@ import {
 } from './appMessage.ts';
 import { buildLocalizationParams, describeLocalization, FlowLocalizationConfig } from './flowLocalization.ts';
 import { buildProductPurchaseParams, PurchaseParamsConfig } from '../../../services/purchaseParams.ts';
+import { buildCustomAssets } from './customAssets.ts';
 
 // Custom action id reserved for diagnostics of edited bundle scripts: never answered.
 const DIAG_CUSTOM_ACTION_ID = 'diag';
@@ -40,6 +39,8 @@ type Props = {
   loadTimeout: string;
   flowView: FlowViewController | null;
   purchaseParams: PurchaseParamsConfig;
+  // Custom asset id left out of createFlowView; 'none' keeps all
+  omitAssetId: string;
   appMessageJson: string;
   appMessageOnAppear: boolean;
   appMessageOnCustomAction: boolean;
@@ -63,6 +64,7 @@ export const FlowController = forwardRef<FlowControllerRef, Props>(function Flow
     loadTimeout,
     flowView,
     purchaseParams,
+    omitAssetId,
     appMessageJson,
     appMessageOnAppear,
     appMessageOnCustomAction,
@@ -127,14 +129,8 @@ export const FlowController = forwardRef<FlowControllerRef, Props>(function Flow
         });
       }
 
-      const customAssets = {
-        custom_image_walter_white: { type: 'image' as const, relativeAssetPath: 'Walter_White.png' },
-        hero_image: { type: 'image' as const, relativeAssetPath: 'landscape.png' },
-        custom_image_landscape: { type: 'image' as const, relativeAssetPath: 'landscape.png' },
-        custom_video_mp4: { type: 'video' as const, relativeAssetPath: 'demo_video.mp4' },
-        hero_video: { type: 'video' as const, relativeAssetPath: 'demo_video.mp4' },
-        apple_icon_image: { type: 'image' as const, base64: APPLE_ICON_IMAGE_BASE64 },
-      } satisfies Record<string, AdaptyCustomAsset>;
+      const customAssets = buildCustomAssets(omitAssetId);
+      log('info', 'Custom assets', 'presentFlow', false, { ids: Object.keys(customAssets), omitted: omitAssetId });
 
       const productPurchaseParams = buildProductPurchaseParams(flow, purchaseParams);
       if (productPurchaseParams) {
@@ -352,6 +348,7 @@ export const FlowController = forwardRef<FlowControllerRef, Props>(function Flow
     loadTimeout,
     flowView,
     purchaseParams,
+    omitAssetId,
     appMessageJson,
     appMessageBeforePresent,
   ]);

@@ -138,6 +138,7 @@ const App: React.FC = () => {
   const setPurchaseParams = (patch: Partial<PurchaseParamsConfig>) =>
     setPurchaseParamsState((prev) => ({ ...prev, ...patch }));
   const [attributionPayloadKind, setAttributionPayloadKind] = useState<AttributionPayloadKind>('valid');
+  const [omitAssetId, setOmitAssetId] = useState('none');
   // Android identify param; empty = not sent
   const [obfuscatedAccountId, setObfuscatedAccountId] = useState('');
 
@@ -798,6 +799,8 @@ const App: React.FC = () => {
       webPaywallUrl={webPaywallUrl}
       purchaseParams={purchaseParams}
       setPurchaseParams={setPurchaseParams}
+      omitAssetId={omitAssetId}
+      setOmitAssetId={setOmitAssetId}
       appMessageJson={appMessageJson}
       appMessageOnAppear={appMessageOnAppear}
       appMessageOnCustomAction={appMessageOnCustomAction}
@@ -1244,6 +1247,7 @@ const App: React.FC = () => {
         loadTimeout={flowViewLoadTimeout}
         flowView={flowView}
         purchaseParams={purchaseParams}
+        omitAssetId={omitAssetId}
         appMessageJson={appMessageJson}
         appMessageOnAppear={appMessageOnAppear}
         appMessageOnCustomAction={appMessageOnCustomAction}

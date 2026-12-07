@@ -4,6 +4,7 @@ import styles from '../App.module.css';
 import { elementIds } from '../../../elementIds';
 import { describeFlowUiSchema } from './describeUiSchema';
 import { PurchaseParamsControls } from './PurchaseParamsControls';
+import { omitAssetOptions } from '../native-presentation-controllers/customAssets';
 import type { PurchaseParamsConfig } from '../../../services/purchaseParams';
 import {
   customResolverLog,
@@ -34,6 +35,8 @@ type Props = {
   webPaywallUrl: string;
   purchaseParams: PurchaseParamsConfig;
   setPurchaseParams: (patch: Partial<PurchaseParamsConfig>) => void;
+  omitAssetId: string;
+  setOmitAssetId: (v: string) => void;
   appMessageJson: string;
   appMessageOnAppear: boolean;
   appMessageOnCustomAction: boolean;
@@ -85,6 +88,8 @@ export const FlowSection: React.FC<Props> = ({
   webPaywallUrl,
   purchaseParams,
   setPurchaseParams,
+  omitAssetId,
+  setOmitAssetId,
   appMessageJson,
   appMessageOnAppear,
   appMessageOnCustomAction,
@@ -291,6 +296,22 @@ export const FlowSection: React.FC<Props> = ({
         >
           Reset custom resolver calls
         </button>
+      </div>
+
+      <div className={styles.InputGroup}>
+        <select
+          id={elementIds.flow.omitAssetSelect}
+          value={omitAssetId}
+          onChange={(e) => setOmitAssetId(e.target.value)}
+          className={styles.Input}
+          disabled={!isActivated}
+        >
+          {omitAssetOptions.map((id) => (
+            <option key={id} value={id}>
+              omit custom asset: {id}
+            </option>
+          ))}
+        </select>
       </div>
 
       <div className={styles.InputGroup}>

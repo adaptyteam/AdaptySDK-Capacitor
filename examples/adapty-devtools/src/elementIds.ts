@@ -77,6 +77,7 @@ export const elementIds = {
     customResolverResetBtn: 'flow-custom-resolver-reset-btn',
     viewLoadTimeoutInput: 'flow-view-load-timeout-input',
     customTagsTextarea: 'flow-custom-tags-textarea',
+    omitAssetSelect: 'flow-omit-asset-select',
     appMessageTextarea: 'flow-app-message-textarea',
     sendAppMessageBtn: 'flow-send-app-message-btn',
     appMessageOnAppearToggle: 'flow-app-message-on-appear-toggle',
