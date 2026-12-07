@@ -64,7 +64,7 @@ const App: React.FC = () => {
     placementId,
     onboardingPlacementId,
     locale,
-    flowViewLocale,
+    flowLocalization,
     flowViewLoadTimeout,
     timeout,
     maxAge,
@@ -90,7 +90,7 @@ const App: React.FC = () => {
     setPlacementId,
     setOnboardingPlacementId,
     setLocale,
-    setFlowViewLocale,
+    setFlowLocalization,
     setFlowViewLoadTimeout,
     setLoadTimeout,
     setMaxAge,
@@ -731,7 +731,7 @@ const App: React.FC = () => {
       flow={flow}
       products={products}
       placementId={placementId}
-      flowViewLocale={flowViewLocale}
+      flowLocalization={flowLocalization}
       flowViewLoadTimeout={flowViewLoadTimeout}
       timeout={timeout}
       maxAge={maxAge}
@@ -752,7 +752,7 @@ const App: React.FC = () => {
       setAppMessageBeforePresent={setAppMessageBeforePresent}
       sendAppMessage={sendAppMessage}
       setPlacementId={setPlacementId}
-      setFlowViewLocale={setFlowViewLocale}
+      setFlowLocalization={setFlowLocalization}
       setFlowViewLoadTimeout={setFlowViewLoadTimeout}
       setLoadTimeout={setLoadTimeout}
       setMaxAge={setMaxAge}
@@ -1190,7 +1190,7 @@ const App: React.FC = () => {
         ref={flowRef}
         flow={flow}
         customTagsJson={customTagsJson}
-        locale={flowViewLocale}
+        localization={flowLocalization}
         loadTimeout={flowViewLoadTimeout}
         flowView={flowView}
         appMessageJson={appMessageJson}

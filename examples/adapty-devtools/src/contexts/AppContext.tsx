@@ -8,6 +8,10 @@ import {
   OnboardingViewController,
 } from '@adapty/capacitor';
 import { getPlacementId, getOnboardingPlacementId } from '../helpers';
+import {
+  defaultFlowLocalizationConfig,
+  FlowLocalizationConfig,
+} from '../screens/app/native-presentation-controllers/flowLocalization';
 
 // Types for the context state
 interface AppState {
@@ -40,7 +44,7 @@ interface AppState {
   placementId: string;
   onboardingPlacementId: string;
   locale: string;
-  flowViewLocale: string;
+  flowLocalization: FlowLocalizationConfig;
   flowViewLoadTimeout: string;
   timeout: string;
   maxAge: string;
@@ -79,7 +83,8 @@ interface AppActions {
   setPlacementId: (value: string) => void;
   setOnboardingPlacementId: (value: string) => void;
   setLocale: (value: string) => void;
-  setFlowViewLocale: (value: string) => void;
+  // Merges the patch into the current config
+  setFlowLocalization: (patch: Partial<FlowLocalizationConfig>) => void;
   setFlowViewLoadTimeout: (value: string) => void;
   setLoadTimeout: (value: string) => void;
   setMaxAge: (value: string) => void;
@@ -124,7 +129,7 @@ const defaultState: AppState = {
   placementId: getPlacementId(),
   onboardingPlacementId: getOnboardingPlacementId(),
   locale: '',
-  flowViewLocale: '',
+  flowLocalization: defaultFlowLocalizationConfig,
   flowViewLoadTimeout: '',
   timeout: '6000',
   maxAge: '120',
@@ -173,7 +178,9 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
   const [placementId, setPlacementId] = useState<string>(defaultState.placementId);
   const [onboardingPlacementId, setOnboardingPlacementId] = useState<string>(defaultState.onboardingPlacementId);
   const [locale, setLocale] = useState<string>(defaultState.locale);
-  const [flowViewLocale, setFlowViewLocale] = useState<string>(defaultState.flowViewLocale);
+  const [flowLocalization, setFlowLocalizationState] = useState<FlowLocalizationConfig>(defaultState.flowLocalization);
+  const setFlowLocalization = (patch: Partial<FlowLocalizationConfig>) =>
+    setFlowLocalizationState((current) => ({ ...current, ...patch }));
   const [flowViewLoadTimeout, setFlowViewLoadTimeout] = useState<string>(defaultState.flowViewLoadTimeout);
   const [timeout, setLoadTimeout] = useState<string>(defaultState.timeout);
   const [maxAge, setMaxAge] = useState<string>(defaultState.maxAge);
@@ -200,7 +207,7 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
     setPlacementId(getPlacementId());
     setOnboardingPlacementId(getOnboardingPlacementId());
     setLocale(defaultState.locale);
-    setFlowViewLocale(defaultState.flowViewLocale);
+    setFlowLocalizationState(defaultState.flowLocalization);
     setFlowViewLoadTimeout(defaultState.flowViewLoadTimeout);
     setLoadTimeout(defaultState.timeout);
     setMaxAge(defaultState.maxAge);
@@ -228,7 +235,7 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
     placementId,
     onboardingPlacementId,
     locale,
-    flowViewLocale,
+    flowLocalization,
     flowViewLoadTimeout,
     timeout,
     maxAge,
@@ -254,7 +261,7 @@ export const AppProvider: React.FC<AppProviderProps> = ({ children }) => {
     setPlacementId,
     setOnboardingPlacementId,
     setLocale,
-    setFlowViewLocale,
+    setFlowLocalization,
     setFlowViewLoadTimeout,
     setLoadTimeout,
     setMaxAge,

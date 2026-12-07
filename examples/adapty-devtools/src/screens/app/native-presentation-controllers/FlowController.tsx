@@ -20,6 +20,7 @@ import {
   sendAppMessageSafe,
   toFlowMessageValue,
 } from './appMessage.ts';
+import { buildLocalizationParams, describeLocalization, FlowLocalizationConfig } from './flowLocalization.ts';
 
 // Custom action id reserved for diagnostics of edited bundle scripts: never answered.
 const DIAG_CUSTOM_ACTION_ID = 'diag';
@@ -33,7 +34,7 @@ export type FlowControllerRef = {
 type Props = {
   flow: AdaptyFlow | null;
   customTagsJson: string;
-  locale: string;
+  localization: FlowLocalizationConfig;
   // createFlowView loadTimeoutMs; empty keeps the SDK default
   loadTimeout: string;
   flowView: FlowViewController | null;
@@ -56,7 +57,7 @@ export const FlowController = forwardRef<FlowControllerRef, Props>(function Flow
   {
     flow,
     customTagsJson,
-    locale,
+    localization,
     loadTimeout,
     flowView,
     appMessageJson,
@@ -136,14 +137,18 @@ export const FlowController = forwardRef<FlowControllerRef, Props>(function Flow
       const view = await createFlowView(flow, {
         customTags,
         customAssets,
-        preferredLocales: locale ? [locale] : [],
+        ...buildLocalizationParams(localization, (message, params) =>
+          log('info', message, 'flow.customLocalizationResolver', false, params),
+        ),
         ...(loadTimeout.trim() && Number.isFinite(loadTimeoutMs) ? { loadTimeoutMs } : {}),
       });
       setFlowView(view);
 
-      // `view.locale` is the localization the flow was actually built with:
-      // the requested one when it exists, the flow default otherwise.
-      log('info', 'Flow view created', 'presentFlow', false, { requestedLocale: locale || null, locale: view.locale });
+      // `view.locale` is the localization the flow was actually built with
+      log('info', 'Flow view created', 'presentFlow', false, {
+        localization: describeLocalization(localization),
+        locale: view.locale,
+      });
 
       const eventHandlers: Partial<FlowEventHandlers> = {
         onCloseButtonPress: () => {
@@ -334,7 +339,7 @@ export const FlowController = forwardRef<FlowControllerRef, Props>(function Flow
   useImperativeHandle(ref, () => ({ presentFlow, sendAppMessage }), [
     flow,
     customTagsJson,
-    locale,
+    localization,
     loadTimeout,
     flowView,
     appMessageJson,

@@ -230,10 +230,10 @@ test('scenarioSteps produces a parseable flow scenario covering the whole round 
 test('scenarioSteps injects the placement and locale only when given', () => {
   const withBoth = scenarioSteps('flow', { placement: 'calm9', locale: 'fr' });
   assert.ok(withBoth.includes('set:flow-placement-input=calm9'));
-  assert.ok(withBoth.includes('set:flow-view-locale-input=fr'));
+  assert.ok(withBoth.includes('set:flow-preferred-locales-input=fr'));
   const without = scenarioSteps('flow', {}).join('\n');
   assert.doesNotMatch(without, /set:flow-placement-input/);
-  assert.doesNotMatch(without, /set:flow-view-locale-input/);
+  assert.doesNotMatch(without, /set:flow-preferred-locales-input/);
 });
 
 test('scenarioSteps rejects an unknown scenario', () => {
