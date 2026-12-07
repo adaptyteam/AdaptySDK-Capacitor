@@ -287,12 +287,23 @@ const App: React.FC = () => {
       });
       setFlow(flow);
 
-      // Fetch products
-      const productsResult = await adapty.getPaywallProducts({ flow });
-      setProducts(productsResult);
+      // Products are optional: a failure (no billing, a flow without products) must not unload the flow
+      let productsError: string | null = null;
+      try {
+        const productsResult = await adapty.getPaywallProducts({ flow });
+        setProducts(productsResult);
+      } catch (error) {
+        setProducts([]);
+        productsError =
+          error instanceof AdaptyError ? `#${error.adaptyCode} ${error.localizedDescription}` : String(error);
+        log('warn', 'Error fetching flow products, flow stays loaded', 'getPaywallProducts', false, {
+          error: String(error),
+        });
+      }
 
       const audienceType = forDefaultAudience ? 'for default audience' : '';
-      setResult(`Flow loaded ${audienceType}: ${flow.name}`);
+      const productsSuffix = productsError ? ` (products failed: ${productsError})` : '';
+      setResult(`Flow loaded ${audienceType}: ${flow.name}${productsSuffix}`);
     } catch (error) {
       log('error', 'Error fetching flow', forDefaultAudience ? 'getFlowForDefaultAudience' : 'getFlow', false, {
         error: String(error),
