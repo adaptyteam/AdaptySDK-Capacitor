@@ -3,6 +3,7 @@ import { Adapty } from 'adapty';
 import type { AdaptyFlow } from 'types';
 import type { components } from 'types/api';
 import { createFlowView } from 'ui-builder/create-flow-view';
+import { flowLocalizationRegistry } from 'ui-builder/flow-localization-registry';
 
 import { cleanupAdapty } from '../adapty-handler/setup.utils';
 import {
@@ -24,6 +25,16 @@ import {
   resetNativeModuleMock,
   type MockNativeModule,
 } from '../shared/native-module-mock.utils';
+
+type CreateFlowViewRequest = components['requests']['AdaptyUICreateFlowView.Request'];
+
+const askFor = (resolverId: string) => ({
+  id: 'flow_view_did_ask_localization' as const,
+  eventId: 'evt-1',
+  resolverId,
+  preferredLocales: ['pt-BR'],
+  source: { locales: ['en', 'es'], defaultLocale: 'en' },
+});
 
 /**
  * Integration tests for FlowViewController methods
@@ -66,7 +77,7 @@ describe('FlowViewController Methods (Bridge Integration)', () => {
 
   describe('createFlowView', () => {
     it('should send AdaptyUICreateFlowView.Request with default parameters', async () => {
-      const view = await createFlowView(flow);
+      const view = await createFlowView(flow, { preferredLocales: [] });
 
       const request = extractNativeRequest<components['requests']['AdaptyUICreateFlowView.Request']>({
         nativeModule: nativeMock,
@@ -83,18 +94,122 @@ describe('FlowViewController Methods (Bridge Integration)', () => {
 
       // Verify response parsing
       expect((view as any).id).toBe('mock_flow_view_123');
-      expect(request.locale).toBeUndefined();
+      expect(request).not.toHaveProperty('locale');
       expect(view.locale).toBeUndefined();
     });
 
-    it('should encode requested locale', async () => {
-      await createFlowView(flow, { locale: 'es' });
+    it('sends preferred_locales and the auto strategy by default', async () => {
+      await createFlowView(flow, { preferredLocales: ['pt-BR', 'en'] });
 
-      const request = extractNativeRequest<components['requests']['AdaptyUICreateFlowView.Request']>({
-        nativeModule: nativeMock,
+      const request = extractNativeRequest<CreateFlowViewRequest>({ nativeModule: nativeMock });
+
+      expect(request.preferred_locales).toStrictEqual(['pt-BR', 'en']);
+      expect(request.localization_strategy).toStrictEqual({ resolver: 'auto' });
+      expect(request).not.toHaveProperty('locale');
+    });
+
+    it('sends [] for an empty list', async () => {
+      await createFlowView(flow, { preferredLocales: [] });
+
+      const request = extractNativeRequest<CreateFlowViewRequest>({ nativeModule: nativeMock });
+
+      expect(request.preferred_locales).toStrictEqual([]);
+    });
+
+    it('sends a built-in resolver', async () => {
+      await createFlowView(flow, { preferredLocales: [], localizationStrategy: 'legacy' });
+
+      const request = extractNativeRequest<CreateFlowViewRequest>({ nativeModule: nativeMock });
+
+      expect(request.localization_strategy).toStrictEqual({ resolver: 'legacy' });
+    });
+
+    it('registers a custom resolver for the create call only', async () => {
+      const customResolver = jest.fn(() => 'en');
+      const respond = nativeMock.handleMethodCall.getMockImplementation()!;
+      let resolverId: string | undefined;
+      let duringCall: ReturnType<typeof flowLocalizationRegistry.resolve> | undefined;
+      nativeMock.handleMethodCall.mockImplementation(async (options) => {
+        if (options.methodName === 'adapty_ui_create_flow_view') {
+          resolverId = (JSON.parse(options.args) as CreateFlowViewRequest).localization_strategy.custom_id;
+          duringCall = flowLocalizationRegistry.resolve(askFor(resolverId!));
+        }
+        return respond(options);
       });
 
-      expect(request.locale).toBe('es');
+      await createFlowView(flow, {
+        preferredLocales: ['pt-BR'],
+        localizationStrategy: { customResolver, fallbackResolver: 'system' },
+      });
+
+      const request = extractNativeRequest<CreateFlowViewRequest>({ nativeModule: nativeMock });
+      expect(request.localization_strategy).toStrictEqual({ resolver: 'system', custom_id: resolverId });
+      expect(typeof resolverId).toBe('string');
+      expect(duringCall).toStrictEqual({ locale: 'en' });
+      expect(customResolver).toHaveBeenCalledWith(['pt-BR'], { locales: ['en', 'es'], defaultLocale: 'en' });
+      expect(flowLocalizationRegistry.resolve(askFor(resolverId!))).toMatchObject({ reason: 'unknown_resolver' });
+    });
+
+    it('unregisters the resolver when native rejects', async () => {
+      createNativeModuleMock({
+        adapty_ui_create_flow_view: { error: { adapty_code: 4001, message: 'platformNotSupported' } },
+      });
+
+      await expect(
+        createFlowView(flow, { preferredLocales: [], localizationStrategy: { customResolver: () => 'en' } }),
+      ).rejects.toBeInstanceOf(AdaptyError);
+
+      const request = extractNativeRequest<CreateFlowViewRequest>({ nativeModule: nativeMock });
+      const resolverId = request.localization_strategy.custom_id;
+      expect(typeof resolverId).toBe('string');
+      expect(flowLocalizationRegistry.resolve(askFor(resolverId!))).toMatchObject({ reason: 'unknown_resolver' });
+    });
+
+    it('unregisters the resolver when encoding fails', async () => {
+      const register = jest.spyOn(flowLocalizationRegistry, 'register');
+      const unregister = jest.spyOn(flowLocalizationRegistry, 'unregister');
+      try {
+        const error = await createFlowView(flow, {
+          preferredLocales: [1] as never,
+          localizationStrategy: { customResolver: () => 'en' },
+        }).catch((e: unknown) => e);
+
+        expect(error).toBeInstanceOf(AdaptyError);
+        expect(error).toMatchObject({ adaptyCode: 2009 });
+        expect(nativeMock.handleMethodCall).not.toHaveBeenCalled();
+        expect(register).toHaveBeenCalledTimes(1);
+        const resolverId = register.mock.results[0]!.value as string;
+        expect(unregister).toHaveBeenCalledWith(resolverId);
+        expect(flowLocalizationRegistry.has(resolverId)).toBe(false);
+      } finally {
+        register.mockRestore();
+        unregister.mockRestore();
+      }
+    });
+
+    it('rejects with encodingFailed for an invalid strategy', async () => {
+      const register = jest.spyOn(flowLocalizationRegistry, 'register');
+      try {
+        const error = await createFlowView(flow, {
+          preferredLocales: [],
+          localizationStrategy: 'bogus' as never,
+        }).catch((e: unknown) => e);
+
+        expect(error).toBeInstanceOf(AdaptyError);
+        expect(error).toMatchObject({ adaptyCode: 2009 });
+        expect(nativeMock.handleMethodCall).not.toHaveBeenCalled();
+        expect(register).not.toHaveBeenCalled();
+      } finally {
+        register.mockRestore();
+      }
+    });
+
+    it('ignores a removed locale param', async () => {
+      await createFlowView(flow, { preferredLocales: [], locale: 'es' } as never);
+
+      const request = extractNativeRequest<CreateFlowViewRequest>({ nativeModule: nativeMock });
+
+      expect(request).not.toHaveProperty('locale');
     });
 
     it('should expose the locale reported by the native view', async () => {
@@ -102,13 +217,13 @@ describe('FlowViewController Methods (Bridge Integration)', () => {
         adapty_ui_create_flow_view: ADAPTY_UI_CREATE_FLOW_VIEW_RESPONSE_WITH_LOCALE,
       });
 
-      const view = await createFlowView(flow);
+      const view = await createFlowView(flow, { preferredLocales: [] });
 
       expect(view.locale).toBe('es');
     });
 
     it('should encode customLayoutId', async () => {
-      await createFlowView(flow, { customLayoutId: 'tablet_layout' });
+      await createFlowView(flow, { preferredLocales: [], customLayoutId: 'tablet_layout' });
 
       const request = extractNativeRequest<components['requests']['AdaptyUICreateFlowView.Request']>({
         nativeModule: nativeMock,
@@ -118,7 +233,7 @@ describe('FlowViewController Methods (Bridge Integration)', () => {
     });
 
     it('should omit custom_layout_id when customLayoutId is not provided', async () => {
-      await createFlowView(flow);
+      await createFlowView(flow, { preferredLocales: [] });
 
       const request = extractNativeRequest<components['requests']['AdaptyUICreateFlowView.Request']>({
         nativeModule: nativeMock,
@@ -132,7 +247,7 @@ describe('FlowViewController Methods (Bridge Integration)', () => {
         adapty_ui_create_flow_view: { error: { adapty_code: 4001, message: 'platformNotSupported' } },
       });
 
-      const error = await createFlowView(flow).catch((e: unknown) => e);
+      const error = await createFlowView(flow, { preferredLocales: [] }).catch((e: unknown) => e);
 
       expect(error).toBeInstanceOf(AdaptyError);
       expect(error).toMatchObject({ adaptyCode: 4001, codeName: 'platformNotSupported' });
@@ -140,6 +255,7 @@ describe('FlowViewController Methods (Bridge Integration)', () => {
 
     it('should encode custom parameters', async () => {
       await createFlowView(flow, {
+        preferredLocales: [],
         prefetchProducts: false,
         loadTimeoutMs: 3000,
         android: { enableSafeArea: false },
@@ -155,7 +271,7 @@ describe('FlowViewController Methods (Bridge Integration)', () => {
     });
 
     it('should send ui_schema back unchanged', async () => {
-      await createFlowView(flow);
+      await createFlowView(flow, { preferredLocales: [] });
 
       const request = extractNativeRequest<components['requests']['AdaptyUICreateFlowView.Request']>({
         nativeModule: nativeMock,
@@ -171,7 +287,7 @@ describe('FlowViewController Methods (Bridge Integration)', () => {
 
   describe('present', () => {
     it('should send request with default full_screen presentation style', async () => {
-      const view = await createFlowView(flow);
+      const view = await createFlowView(flow, { preferredLocales: [] });
       nativeMock.handleMethodCall.mockClear();
 
       await view.present();
@@ -186,7 +302,7 @@ describe('FlowViewController Methods (Bridge Integration)', () => {
     });
 
     it('should encode page_sheet presentation style', async () => {
-      const view = await createFlowView(flow);
+      const view = await createFlowView(flow, { preferredLocales: [] });
       nativeMock.handleMethodCall.mockClear();
 
       await view.present({ iosPresentationStyle: 'page_sheet' });
@@ -201,7 +317,7 @@ describe('FlowViewController Methods (Bridge Integration)', () => {
 
   describe('dismiss', () => {
     it('should send AdaptyUIDismissFlowView.Request', async () => {
-      const view = await createFlowView(flow);
+      const view = await createFlowView(flow, { preferredLocales: [] });
       nativeMock.handleMethodCall.mockClear();
 
       await view.dismiss();
@@ -217,7 +333,7 @@ describe('FlowViewController Methods (Bridge Integration)', () => {
     });
 
     it('should encode destroy: false when the view is kept alive', async () => {
-      const view = await createFlowView(flow);
+      const view = await createFlowView(flow, { preferredLocales: [] });
       nativeMock.handleMethodCall.mockClear();
 
       await view.dismiss({ destroy: false });
@@ -232,7 +348,7 @@ describe('FlowViewController Methods (Bridge Integration)', () => {
 
   describe('destroy', () => {
     it('should send AdaptyUIDestroyFlowView.Request', async () => {
-      const view = await createFlowView(flow);
+      const view = await createFlowView(flow, { preferredLocales: [] });
       nativeMock.handleMethodCall.mockClear();
 
       await view.destroy();
@@ -248,7 +364,7 @@ describe('FlowViewController Methods (Bridge Integration)', () => {
 
   describe('showDialog', () => {
     it('should encode dialog configuration correctly', async () => {
-      const view = await createFlowView(flow);
+      const view = await createFlowView(flow, { preferredLocales: [] });
       nativeMock.handleMethodCall.mockClear();
 
       const result = await view.showDialog({
@@ -274,7 +390,7 @@ describe('FlowViewController Methods (Bridge Integration)', () => {
     });
 
     it('should handle dialog with only primary action', async () => {
-      const view = await createFlowView(flow);
+      const view = await createFlowView(flow, { preferredLocales: [] });
       nativeMock.handleMethodCall.mockClear();
 
       await view.showDialog({
@@ -293,7 +409,7 @@ describe('FlowViewController Methods (Bridge Integration)', () => {
 
   describe('sendAppMessage', () => {
     it('should send AdaptyUISendAppMessage.Request with a generated message id', async () => {
-      const view = await createFlowView(flow);
+      const view = await createFlowView(flow, { preferredLocales: [] });
       nativeMock.handleMethodCall.mockClear();
 
       const payload = { coins: 10, nested: { ok: true } };
@@ -311,7 +427,7 @@ describe('FlowViewController Methods (Bridge Integration)', () => {
     });
 
     it('should generate a new message id per call', async () => {
-      const view = await createFlowView(flow);
+      const view = await createFlowView(flow, { preferredLocales: [] });
       nativeMock.handleMethodCall.mockClear();
 
       await view.sendAppMessage({ a: 1 });
@@ -331,7 +447,7 @@ describe('FlowViewController Methods (Bridge Integration)', () => {
     it.each(['dismiss', 'destroy'] as const)(
       'should send to the old id and propagate the native 3001 error after %s',
       async (method) => {
-        const view = await createFlowView(flow);
+        const view = await createFlowView(flow, { preferredLocales: [] });
         await view[method]();
 
         // The controller keeps its id; native reports the released view
@@ -355,7 +471,7 @@ describe('FlowViewController Methods (Bridge Integration)', () => {
     );
 
     it('should still send after dismiss({ destroy: false })', async () => {
-      const view = await createFlowView(flow);
+      const view = await createFlowView(flow, { preferredLocales: [] });
       await view.dismiss({ destroy: false });
       nativeMock.handleMethodCall.mockClear();
 
@@ -369,7 +485,7 @@ describe('FlowViewController Methods (Bridge Integration)', () => {
     });
 
     it('should throw without a bridge call when the view reference is missing', async () => {
-      const view = await createFlowView(flow);
+      const view = await createFlowView(flow, { preferredLocales: [] });
       nativeMock.handleMethodCall.mockClear();
       (view as any).id = null;
 
@@ -390,7 +506,7 @@ describe('FlowViewController Methods (Bridge Integration)', () => {
       });
 
     it('passes custom action arguments to onCustomAction', async () => {
-      const view = await createFlowView(flow);
+      const view = await createFlowView(flow, { preferredLocales: [] });
       const onCustomAction = jest.fn(() => false);
       await view.setEventHandlers({ onCustomAction });
 
@@ -400,7 +516,7 @@ describe('FlowViewController Methods (Bridge Integration)', () => {
     });
 
     it('passes an empty object when the action has no arguments', async () => {
-      const view = await createFlowView(flow);
+      const view = await createFlowView(flow, { preferredLocales: [] });
       const onCustomAction = jest.fn(() => false);
       await view.setEventHandlers({ onCustomAction });
 

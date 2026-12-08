@@ -1,8 +1,20 @@
-import React, { useState } from 'react';
+import React, { useState, useSyncExternalStore } from 'react';
 import type { AdaptyFlow, AdaptyPaywallProduct, FlowViewController } from '@adapty/capacitor';
 import styles from '../App.module.css';
 import { elementIds } from '../../../elementIds';
 import { describeFlowUiSchema } from './describeUiSchema';
+import { PurchaseParamsControls } from './PurchaseParamsControls';
+import { omitAssetOptions } from '../native-presentation-controllers/customAssets';
+import type { PurchaseParamsConfig } from '../../../services/purchaseParams';
+import {
+  customResolverLog,
+  customResolverModes,
+  CustomResolverMode,
+  describeCallAnswer,
+  FlowLocalizationConfig,
+  resolverOptions,
+  ResolverOption,
+} from '../native-presentation-controllers/flowLocalization';
 
 type Props = {
   isActivated: boolean;
@@ -10,7 +22,7 @@ type Props = {
   flow: AdaptyFlow | null;
   products: AdaptyPaywallProduct[];
   placementId: string;
-  flowViewLocale: string;
+  flowLocalization: FlowLocalizationConfig;
   flowViewLoadTimeout: string;
   timeout: string;
   maxAge: string;
@@ -21,6 +33,10 @@ type Props = {
   webPresentations: readonly string[];
   flowView: FlowViewController | null;
   webPaywallUrl: string;
+  purchaseParams: PurchaseParamsConfig;
+  setPurchaseParams: (patch: Partial<PurchaseParamsConfig>) => void;
+  omitAssetId: string;
+  setOmitAssetId: (v: string) => void;
   appMessageJson: string;
   appMessageOnAppear: boolean;
   appMessageOnCustomAction: boolean;
@@ -31,7 +47,7 @@ type Props = {
   setAppMessageBeforePresent: (v: boolean) => void;
   sendAppMessage: () => Promise<void>;
   setPlacementId: (v: string) => void;
-  setFlowViewLocale: (v: string) => void;
+  setFlowLocalization: (patch: Partial<FlowLocalizationConfig>) => void;
   setFlowViewLoadTimeout: (v: string) => void;
   setLoadTimeout: (v: string) => void;
   setMaxAge: (v: string) => void;
@@ -59,7 +75,7 @@ export const FlowSection: React.FC<Props> = ({
   flow,
   products,
   placementId,
-  flowViewLocale,
+  flowLocalization,
   flowViewLoadTimeout,
   timeout,
   maxAge,
@@ -70,6 +86,10 @@ export const FlowSection: React.FC<Props> = ({
   webPresentations,
   flowView,
   webPaywallUrl,
+  purchaseParams,
+  setPurchaseParams,
+  omitAssetId,
+  setOmitAssetId,
   appMessageJson,
   appMessageOnAppear,
   appMessageOnCustomAction,
@@ -80,7 +100,7 @@ export const FlowSection: React.FC<Props> = ({
   setAppMessageBeforePresent,
   sendAppMessage,
   setPlacementId,
-  setFlowViewLocale,
+  setFlowLocalization,
   setFlowViewLoadTimeout,
   setLoadTimeout,
   setMaxAge,
@@ -103,6 +123,8 @@ export const FlowSection: React.FC<Props> = ({
 }) => {
   const remoteConfig = flow?.remoteConfigs?.[0];
   const [hasPreloaded, setHasPreloaded] = useState(false);
+  const resolverCalls = useSyncExternalStore(customResolverLog.subscribe, customResolverLog.get);
+  const lastResolverCall = resolverCalls[resolverCalls.length - 1];
 
   const handlePreload = (forDefaultAudience: boolean) => {
     setHasPreloaded(true);
@@ -182,9 +204,18 @@ export const FlowSection: React.FC<Props> = ({
         <input
           id={elementIds.flow.viewLocaleInput}
           type="text"
-          value={flowViewLocale}
-          onChange={(e) => setFlowViewLocale(e.target.value.toLowerCase())}
-          placeholder="View Locale (optional, e.g. es)"
+          value={flowLocalization.locale}
+          onChange={(e) => setFlowLocalization({ locale: e.target.value })}
+          placeholder="Locale (stand-only: [locale] when preferred locales are empty)"
+          className={styles.Input}
+          disabled={!isActivated}
+        />
+        <input
+          id={elementIds.flow.preferredLocalesInput}
+          type="text"
+          value={flowLocalization.preferredLocales}
+          onChange={(e) => setFlowLocalization({ preferredLocales: e.target.value })}
+          placeholder="Preferred locales (a,b; [] = empty list)"
           className={styles.Input}
           disabled={!isActivated}
         />
@@ -197,6 +228,99 @@ export const FlowSection: React.FC<Props> = ({
           className={styles.Input}
           disabled={!isActivated}
         />
+      </div>
+
+      <div className={styles.InputGroup}>
+        <select
+          id={elementIds.flow.localizationResolverSelect}
+          value={flowLocalization.resolver}
+          onChange={(e) => setFlowLocalization({ resolver: e.target.value as ResolverOption })}
+          className={styles.Input}
+          disabled={!isActivated}
+        >
+          {resolverOptions.map((option) => (
+            <option key={option} value={option}>
+              resolver: {option}
+            </option>
+          ))}
+        </select>
+        <select
+          id={elementIds.flow.customResolverModeSelect}
+          value={flowLocalization.customMode}
+          onChange={(e) => setFlowLocalization({ customMode: e.target.value as CustomResolverMode })}
+          className={styles.Input}
+          disabled={!isActivated}
+        >
+          {customResolverModes.map((mode) => (
+            <option key={mode} value={mode}>
+              custom resolver: {mode}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      {flowLocalization.customMode !== 'off' && (
+        <div className={styles.InputGroup}>
+          {flowLocalization.customMode === 'value' && (
+            <input
+              id={elementIds.flow.customResolverValueInput}
+              type="text"
+              value={flowLocalization.customValue}
+              onChange={(e) => setFlowLocalization({ customValue: e.target.value })}
+              placeholder="Custom resolver answer (as typed)"
+              className={styles.Input}
+              disabled={!isActivated}
+            />
+          )}
+          <input
+            id={elementIds.flow.customResolverDelayInput}
+            type="text"
+            value={flowLocalization.customDelayMs}
+            onChange={(e) => setFlowLocalization({ customDelayMs: e.target.value })}
+            placeholder="Custom resolver delay (ms)"
+            className={styles.Input}
+            disabled={!isActivated}
+          />
+        </div>
+      )}
+
+      <div className={styles.InfoBox}>
+        <div id={elementIds.flow.customResolverCallsValue}>
+          <strong>Custom resolver calls:</strong> {resolverCalls.length}
+          {lastResolverCall &&
+            `, last: ${JSON.stringify({
+              preferredLocales: lastResolverCall.preferredLocales,
+              locales: lastResolverCall.source.locales,
+              defaultLocale: lastResolverCall.source.defaultLocale ?? null,
+              answer: describeCallAnswer(lastResolverCall),
+            })}`}
+        </div>
+      </div>
+
+      <div className={styles.ButtonGroup}>
+        <button
+          id={elementIds.flow.customResolverResetBtn}
+          onClick={() => customResolverLog.reset()}
+          className={`${styles.Button} ${styles.ButtonSecondary}`}
+        >
+          Reset custom resolver calls
+        </button>
+      </div>
+
+      <div className={styles.InputGroup}>
+        <select
+          id={elementIds.flow.omitAssetSelect}
+          value={omitAssetId}
+          onChange={(e) => setOmitAssetId(e.target.value)}
+          className={styles.Input}
+          disabled={!isActivated}
+        >
+          {omitAssetOptions.map((id) => (
+            <option key={id} value={id}>
+              omit custom asset: {id}
+            </option>
+          ))}
+        </select>
       </div>
 
       <div className={styles.InputGroup}>
@@ -256,6 +380,13 @@ export const FlowSection: React.FC<Props> = ({
           several at once.
         </div>
       )}
+
+      <PurchaseParamsControls
+        isActivated={isActivated}
+        products={products}
+        purchaseParams={purchaseParams}
+        setPurchaseParams={setPurchaseParams}
+      />
 
       <div className={styles.InfoBox}>
         {flow ? (

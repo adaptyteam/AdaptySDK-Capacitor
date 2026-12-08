@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { Share } from '@capacitor/share';
 import { Filesystem, Directory, Encoding } from '@capacitor/filesystem';
-import { JsLog, formatDate, getFuncNameColor, getLogLevelColor } from '../../helpers';
+import { JsLog, formatDate, getFuncNameColor, getLogLevelColor, safeStringify } from '../../helpers';
 import styles from './Logs.module.css';
 import { elementIds } from '../../elementIds';
 
@@ -29,7 +29,7 @@ function Logs({ logs, onLogClick, onClearLogs }: LogsProps) {
   }, [logs, filter]);
 
   const exportAsJson = useCallback(async () => {
-    const pretty = JSON.stringify(logs, null, 2);
+    const pretty = safeStringify(logs, 2);
     const fileName = `adapty-capacitor-logs-${new Date().toISOString().replace(/[:.]/g, '-')}.json`;
 
     try {

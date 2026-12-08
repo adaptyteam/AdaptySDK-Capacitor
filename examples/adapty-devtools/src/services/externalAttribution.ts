@@ -43,19 +43,47 @@ export const CUSTOM_ATTRIBUTION_PAYLOAD: Record<string, unknown> = {
 };
 
 /**
+ * Payload variants for case 37711. Only `cyclic` fails: `JSON.stringify` throws a TypeError
+ * before the bridge call. Date becomes an ISO string, NaN becomes null, a function key is dropped.
+ */
+export const ATTRIBUTION_PAYLOAD_KINDS = ['valid', 'cyclic', 'date', 'nan', 'function'] as const;
+
+export type AttributionPayloadKind = (typeof ATTRIBUTION_PAYLOAD_KINDS)[number];
+
+export function buildAttributionPayload(
+  kind: AttributionPayloadKind,
+  valid: Record<string, unknown>,
+): Record<string, unknown> {
+  switch (kind) {
+    case 'valid':
+      return valid;
+    case 'cyclic': {
+      const payload: Record<string, unknown> = { ...valid };
+      payload.self = payload;
+      return payload;
+    }
+    case 'date':
+      return { ...valid, install_date: new Date() };
+    case 'nan':
+      return { ...valid, score: NaN };
+    case 'function':
+      return { ...valid, callback: () => 'not serializable' };
+  }
+}
+
+/**
  * Renamed from `updateAttribution` in @adapty/capacitor 4.1.0; the second
  * field is now the attribution provider rather than a free-form source.
  */
-export function sendProviderAttribution(provider: ExternalAttributionProvider): Promise<void> {
-  return adapty.updateExternalAttribution({
-    attribution: PROVIDER_ATTRIBUTION_PAYLOAD,
-    provider,
-  });
+export function sendProviderAttribution(
+  provider: ExternalAttributionProvider,
+  attribution: Record<string, unknown> = PROVIDER_ATTRIBUTION_PAYLOAD,
+): Promise<void> {
+  return adapty.updateExternalAttribution({ attribution, provider });
 }
 
-export function sendCustomAttribution(): Promise<void> {
-  return adapty.updateExternalAttribution({
-    attribution: CUSTOM_ATTRIBUTION_PAYLOAD,
-    provider: 'custom',
-  });
+export function sendCustomAttribution(
+  attribution: Record<string, unknown> = CUSTOM_ATTRIBUTION_PAYLOAD,
+): Promise<void> {
+  return adapty.updateExternalAttribution({ attribution, provider: 'custom' });
 }

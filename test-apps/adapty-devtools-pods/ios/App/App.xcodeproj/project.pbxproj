@@ -21,6 +21,10 @@
 		A084ECDBA7D38E1E42DFC39D /* Pods_App.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AF277DCFFFF123FFC6DF26C7 /* Pods_App.framework */; };
 		5C1E0A0D2F00000100CE0001 /* DevtoolsCustomElements.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C1E0A0D2F00000100CE0002 /* DevtoolsCustomElements.swift */; };
 		A24EB08317730F130751DDDA /* Walter_White.png in Resources */ = {isa = PBXBuildFile; fileRef = D41400C8F74D1594020AF975 /* Walter_White.png */; };
+		88B552B7804693E15AFA99A0 /* Inter-Italic-Variable.ttf in Resources */ = {isa = PBXBuildFile; fileRef = E1883A132C5AF587C077780A /* Inter-Italic-Variable.ttf */; };
+		AA2B467B8EC577030AD50E5E /* Inter-Variable.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 7A4B506AAD7835FC9927464E /* Inter-Variable.ttf */; };
+		29ACD888575734DE4D9DD394 /* Montserrat-Italic-Variable.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 5B791C8B4159F7BECB36C9C2 /* Montserrat-Italic-Variable.ttf */; };
+		6830D77D5CA5A21E328CA7DB /* Montserrat-Variable.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 87ADDEBBE27A40821B857043 /* Montserrat-Variable.ttf */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -42,6 +46,10 @@
 		E2C6E4ED1C5A6996A04653D4 /* landscape.png */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = image.png; name = landscape.png; path = "../../../../../examples/adapty-devtools/assets/ios/landscape.png"; sourceTree = "<group>"; };
 		F30DFB50A3332BC6DDD51BC2 /* demo_video.mp4 */ = {isa = PBXFileReference; includeInIndex = 1; name = demo_video.mp4; path = "../../../../../examples/adapty-devtools/assets/ios/demo_video.mp4"; sourceTree = "<group>"; };
 		FC68EB0AF532CFC21C3344DD /* Pods-App.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-App.debug.xcconfig"; path = "Pods/Target Support Files/Pods-App/Pods-App.debug.xcconfig"; sourceTree = "<group>"; };
+		E1883A132C5AF587C077780A /* Inter-Italic-Variable.ttf */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = file; name = "Inter-Italic-Variable.ttf"; path = "../../../../examples/adapty-devtools/ios/App/App/Fonts/Inter-Italic-Variable.ttf"; sourceTree = SOURCE_ROOT; };
+		7A4B506AAD7835FC9927464E /* Inter-Variable.ttf */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = file; name = "Inter-Variable.ttf"; path = "../../../../examples/adapty-devtools/ios/App/App/Fonts/Inter-Variable.ttf"; sourceTree = SOURCE_ROOT; };
+		5B791C8B4159F7BECB36C9C2 /* Montserrat-Italic-Variable.ttf */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = file; name = "Montserrat-Italic-Variable.ttf"; path = "../../../../examples/adapty-devtools/ios/App/App/Fonts/Montserrat-Italic-Variable.ttf"; sourceTree = SOURCE_ROOT; };
+		87ADDEBBE27A40821B857043 /* Montserrat-Variable.ttf */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = file; name = "Montserrat-Variable.ttf"; path = "../../../../examples/adapty-devtools/ios/App/App/Fonts/Montserrat-Variable.ttf"; sourceTree = SOURCE_ROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -99,6 +107,10 @@
 				E2C6E4ED1C5A6996A04653D4 /* landscape.png */,
 				F30DFB50A3332BC6DDD51BC2 /* demo_video.mp4 */,
 				37F2D5452E97F978CF337F65 /* AdaptyDemoApp.storekit */,
+				E1883A132C5AF587C077780A /* Inter-Italic-Variable.ttf */,
+				7A4B506AAD7835FC9927464E /* Inter-Variable.ttf */,
+				5B791C8B4159F7BECB36C9C2 /* Montserrat-Italic-Variable.ttf */,
+				87ADDEBBE27A40821B857043 /* Montserrat-Variable.ttf */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -184,6 +196,10 @@
 				932E15FA2059962F20AD6E30 /* landscape.png in Resources */,
 				7B399DCFE4C27427A17CEBB4 /* demo_video.mp4 in Resources */,
 				2A9DF73910E49CB7B6281830 /* AdaptyDemoApp.storekit in Resources */,
+				88B552B7804693E15AFA99A0 /* Inter-Italic-Variable.ttf in Resources */,
+				AA2B467B8EC577030AD50E5E /* Inter-Variable.ttf in Resources */,
+				29ACD888575734DE4D9DD394 /* Montserrat-Italic-Variable.ttf in Resources */,
+				6830D77D5CA5A21E328CA7DB /* Montserrat-Variable.ttf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

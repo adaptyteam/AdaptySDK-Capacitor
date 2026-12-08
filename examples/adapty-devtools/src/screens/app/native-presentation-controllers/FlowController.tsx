@@ -2,7 +2,6 @@ import { forwardRef, useImperativeHandle, useRef } from 'react';
 import {
   adapty,
   createFlowView,
-  AdaptyCustomAsset,
   AdaptyError,
   ErrorCodeName,
   AdaptyFlow,
@@ -10,7 +9,6 @@ import {
   FlowViewController,
   FlowEventHandlers,
 } from '@adapty/capacitor';
-import { APPLE_ICON_IMAGE_BASE64 } from '../../../assets/base64-data.ts';
 import { showSuccessToast } from '../../../utils/toast.ts';
 import {
   AppMessageSendResult,
@@ -20,6 +18,9 @@ import {
   sendAppMessageSafe,
   toFlowMessageValue,
 } from './appMessage.ts';
+import { buildLocalizationParams, describeLocalization, FlowLocalizationConfig } from './flowLocalization.ts';
+import { buildProductPurchaseParams, PurchaseParamsConfig } from '../../../services/purchaseParams.ts';
+import { buildCustomAssets } from './customAssets.ts';
 
 // Custom action id reserved for diagnostics of edited bundle scripts: never answered.
 const DIAG_CUSTOM_ACTION_ID = 'diag';
@@ -33,10 +34,13 @@ export type FlowControllerRef = {
 type Props = {
   flow: AdaptyFlow | null;
   customTagsJson: string;
-  locale: string;
+  localization: FlowLocalizationConfig;
   // createFlowView loadTimeoutMs; empty keeps the SDK default
   loadTimeout: string;
   flowView: FlowViewController | null;
+  purchaseParams: PurchaseParamsConfig;
+  // Custom asset id left out of createFlowView; 'none' keeps all
+  omitAssetId: string;
   appMessageJson: string;
   appMessageOnAppear: boolean;
   appMessageOnCustomAction: boolean;
@@ -56,9 +60,11 @@ export const FlowController = forwardRef<FlowControllerRef, Props>(function Flow
   {
     flow,
     customTagsJson,
-    locale,
+    localization,
     loadTimeout,
     flowView,
+    purchaseParams,
+    omitAssetId,
     appMessageJson,
     appMessageOnAppear,
     appMessageOnCustomAction,
@@ -123,27 +129,31 @@ export const FlowController = forwardRef<FlowControllerRef, Props>(function Flow
         });
       }
 
-      const customAssets = {
-        custom_image_walter_white: { type: 'image' as const, relativeAssetPath: 'Walter_White.png' },
-        hero_image: { type: 'image' as const, relativeAssetPath: 'landscape.png' },
-        custom_image_landscape: { type: 'image' as const, relativeAssetPath: 'landscape.png' },
-        custom_video_mp4: { type: 'video' as const, relativeAssetPath: 'demo_video.mp4' },
-        hero_video: { type: 'video' as const, relativeAssetPath: 'demo_video.mp4' },
-        apple_icon_image: { type: 'image' as const, base64: APPLE_ICON_IMAGE_BASE64 },
-      } satisfies Record<string, AdaptyCustomAsset>;
+      const customAssets = buildCustomAssets(omitAssetId);
+      log('info', 'Custom assets', 'presentFlow', false, { ids: Object.keys(customAssets), omitted: omitAssetId });
+
+      const productPurchaseParams = buildProductPurchaseParams(flow, purchaseParams);
+      if (productPurchaseParams) {
+        log('info', 'Flow view product purchase params', 'presentFlow', false, { productPurchaseParams });
+      }
 
       const loadTimeoutMs = Number(loadTimeout);
       const view = await createFlowView(flow, {
         customTags,
         customAssets,
-        ...(locale ? { locale } : {}),
+        ...(productPurchaseParams ? { productPurchaseParams } : {}),
+        ...buildLocalizationParams(localization, (message, params) =>
+          log('info', message, 'flow.customLocalizationResolver', false, params),
+        ),
         ...(loadTimeout.trim() && Number.isFinite(loadTimeoutMs) ? { loadTimeoutMs } : {}),
       });
       setFlowView(view);
 
-      // `view.locale` is the localization the flow was actually built with:
-      // the requested one when it exists, the flow default otherwise.
-      log('info', 'Flow view created', 'presentFlow', false, { requestedLocale: locale || null, locale: view.locale });
+      // `view.locale` is the localization the flow was actually built with
+      log('info', 'Flow view created', 'presentFlow', false, {
+        localization: describeLocalization(localization),
+        locale: view.locale,
+      });
 
       const eventHandlers: Partial<FlowEventHandlers> = {
         onCloseButtonPress: () => {
@@ -334,9 +344,11 @@ export const FlowController = forwardRef<FlowControllerRef, Props>(function Flow
   useImperativeHandle(ref, () => ({ presentFlow, sendAppMessage }), [
     flow,
     customTagsJson,
-    locale,
+    localization,
     loadTimeout,
     flowView,
+    purchaseParams,
+    omitAssetId,
     appMessageJson,
     appMessageBeforePresent,
   ]);

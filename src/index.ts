@@ -19,6 +19,10 @@ export type {
   AdaptyPermission,
   FlowPermissionResponse,
   FlowPermissionStatus,
+  FlowLocalizationStrategy,
+  FlowLocalizationResolver,
+  FlowCustomLocalizationResolver,
+  FlowLocalizationSource,
 } from './ui-builder/index';
 export type {
   EventHandlerResult,
