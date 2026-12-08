@@ -202,6 +202,15 @@ export const FlowSection: React.FC<Props> = ({
 
       <div className={styles.InputGroup}>
         <input
+          id={elementIds.flow.viewLocaleInput}
+          type="text"
+          value={flowLocalization.locale}
+          onChange={(e) => setFlowLocalization({ locale: e.target.value })}
+          placeholder="Locale (stand-only: [locale] when preferred locales are empty)"
+          className={styles.Input}
+          disabled={!isActivated}
+        />
+        <input
           id={elementIds.flow.preferredLocalesInput}
           type="text"
           value={flowLocalization.preferredLocales}

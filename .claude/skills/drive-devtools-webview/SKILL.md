@@ -95,9 +95,10 @@ Steps for `do`: `set:<id>=<value>`, `click:<id>`, `read:<id>`, `wait:<id>[:enabl
   `read:<id>` and `eval` return the full value. Form values (`=`) are never clipped.
 - **Only use ids from `src/elementIds.ts`.** They are the contract; `docs/element-ids.md` lists them all.
 - **The id suffix tells you which direction it faces.** `-input`, `-select`, `-textarea` are what you
-  ASK FOR; `-value` is what the app REPORTS BACK. `flow-preferred-locales-input` is the locales you
-  requested, `flow-view-locale-value` is the one the native view actually used — they differ whenever
-  the flow has no such localization. Read the `-value` when the question is "what did it really do".
+  ASK FOR; `-value` is what the app REPORTS BACK. `flow-view-locale-input` /
+  `flow-preferred-locales-input` are the locales you requested, `flow-view-locale-value` is the one
+  the native view actually used — they differ whenever the flow has no such localization. Read the
+  `-value` when the question is "what did it really do".
 - **`no inspectable page` on iOS is usually not the tool.** Check what is actually installed under the
   bundle id with `wvd shot`: the React Native demo app ships the SAME bundle id
   (`com.adapty.adaptydemoapp`), so building it overwrites the Capacitor app and every iOS command then

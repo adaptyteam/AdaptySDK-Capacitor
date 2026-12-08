@@ -50,6 +50,7 @@ document.querySelector('[data-vendor-product-id="my.product"]').id; // flow-prod
 | `flow-max-age-input` | `elementIds.flow.maxAgeInput` | src/screens/app/sections/FlowSection.tsx |
 | `flow-fetch-policy-select` | `elementIds.flow.fetchPolicySelect` | src/screens/app/sections/FlowSection.tsx |
 | `flow-web-paywall-open-in-select` | `elementIds.flow.webPaywallOpenInSelect` | src/screens/app/sections/FlowSection.tsx |
+| `flow-view-locale-input` | `elementIds.flow.viewLocaleInput` | src/screens/app/sections/FlowSection.tsx |
 | `flow-preferred-locales-input` | `elementIds.flow.preferredLocalesInput` | src/screens/app/sections/FlowSection.tsx |
 | `flow-localization-resolver-select` | `elementIds.flow.localizationResolverSelect` | src/screens/app/sections/FlowSection.tsx |
 | `flow-custom-resolver-mode-select` | `elementIds.flow.customResolverModeSelect` | src/screens/app/sections/FlowSection.tsx |

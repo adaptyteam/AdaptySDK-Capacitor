@@ -18,6 +18,8 @@ export const customResolverModes: readonly CustomResolverMode[] = ['off', 'value
 export const MAX_CUSTOM_DELAY_MS = 10_000;
 
 export interface FlowLocalizationConfig {
+  /** Stand-only `locale` input (the SDK removed it), see {@link resolvePreferredLocales}. */
+  locale: string;
   /** Raw input, see {@link parsePreferredLocales}. */
   preferredLocales: string;
   resolver: ResolverOption;
@@ -29,6 +31,7 @@ export interface FlowLocalizationConfig {
 }
 
 export const defaultFlowLocalizationConfig: FlowLocalizationConfig = {
+  locale: '',
   preferredLocales: '',
   resolver: 'omit',
   customMode: 'off',
@@ -40,12 +43,23 @@ export const defaultFlowLocalizationConfig: FlowLocalizationConfig = {
 export type FlowLocalizationLog = (message: string, params: Record<string, unknown>) => void;
 
 /**
- * `''` and `[]` → empty list (the flow default), otherwise split by `,` with entries kept
+ * `''` → not given, `[]` → empty list, otherwise split by `,` with entries kept
  * untrimmed, so `' es , ,fr'` checks the SDK's own trimming.
  */
-export function parsePreferredLocales(raw: string): string[] {
-  if (raw === '' || raw.trim() === '[]') return [];
+export function parsePreferredLocales(raw: string): string[] | undefined {
+  if (raw === '') return undefined;
+  if (raw.trim() === '[]') return [];
   return raw.split(',');
+}
+
+/**
+ * Boundary rule for the required `preferredLocales`: a given `preferredLocales` (incl. `[]`) wins,
+ * else a non-empty stand `locale` becomes `[locale]`, else `[]` (the flow default).
+ */
+export function resolvePreferredLocales(config: Pick<FlowLocalizationConfig, 'locale' | 'preferredLocales'>): string[] {
+  const given = parsePreferredLocales(config.preferredLocales);
+  if (given !== undefined) return given;
+  return config.locale !== '' ? [config.locale] : [];
 }
 
 /** `customDelayMs` as a finite delay in `[0, MAX_CUSTOM_DELAY_MS]`; digits overflowing to `Infinity` hit the cap. */
@@ -151,7 +165,7 @@ export function buildLocalizationParams(
   config: FlowLocalizationConfig,
   log: FlowLocalizationLog,
 ): Pick<CreateFlowViewParamsInput, 'preferredLocales' | 'localizationStrategy'> {
-  const preferredLocales = parsePreferredLocales(config.preferredLocales);
+  const preferredLocales = resolvePreferredLocales(config);
   const customResolver = buildCustomResolver(config, log);
 
   let localizationStrategy: FlowLocalizationStrategy | undefined;
@@ -171,7 +185,8 @@ export function buildLocalizationParams(
 export function describeLocalization(config: FlowLocalizationConfig) {
   const { customMode, customValue } = config;
   return {
-    preferredLocales: parsePreferredLocales(config.preferredLocales),
+    locale: config.locale || '(none)',
+    preferredLocales: resolvePreferredLocales(config),
     resolver: config.resolver,
     customResolver:
       customMode === 'off'

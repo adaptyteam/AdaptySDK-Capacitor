@@ -68,6 +68,7 @@ export const elementIds = {
     maxAgeInput: 'flow-max-age-input',
     fetchPolicySelect: 'flow-fetch-policy-select',
     webPaywallOpenInSelect: 'flow-web-paywall-open-in-select',
+    viewLocaleInput: 'flow-view-locale-input',
     preferredLocalesInput: 'flow-preferred-locales-input',
     localizationResolverSelect: 'flow-localization-resolver-select',
     customResolverModeSelect: 'flow-custom-resolver-mode-select',

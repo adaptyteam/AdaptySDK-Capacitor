@@ -22,7 +22,7 @@ function flowScenario({ placement, locale }) {
     'click:sdk-activate-btn',
     'wait:flow-load-btn',
     ...(placement ? [`set:flow-placement-input=${placement}`] : []),
-    ...(locale ? [`set:flow-preferred-locales-input=${locale}`] : []),
+    ...(locale ? [`set:flow-view-locale-input=${locale}`] : []),
     'click:flow-load-btn',
     'wait:flow-present-btn:enabled',
     'read:flow-name-value',
