@@ -151,9 +151,10 @@ URL; release shows the host), the test-fake comments, the Android `store_map` cl
 - **iOS:** `ios/App/App/CustomElements/DevtoolsCustomElements.swift`, `DevtoolsCustomElements.register()` in
   `AppDelegate`. Imports `AdaptyUI` / `AdaptyUIBuilder` transitively via `CapApp-SPM`; never edit its `Package.swift`.
 - **Android:** `android/app/src/main/java/com/example/plugin/customelements/` (+ unit test under `src/test`),
-  registered in `DevtoolsApplication.onCreate` (manifest `android:name`). Kotlin 2.2.20 + Compose compiler plugin
-  in the root buildscript, Compose BOM 2025.04.01. `io.adapty:android-ui` is versionless: the version comes from the
-  plugin's `api platform('io.adapty:adapty-bom:…')`.
+  registered in `DevtoolsApplication.onCreate` (manifest `android:name`). AGP 9 built-in Kotlin (no `kotlin-android`
+  plugin); KGP 2.2.20 and the Compose compiler plugin pinned in the root buildscript, Compose BOM 2025.04.01.
+  `io.adapty:android-ui` is versionless: the version comes from the plugin's
+  `api platform('io.adapty:adapty-bom:…')`.
 - **PODS** (`test-apps/adapty-devtools-pods`) references the same Swift file by relative path, calls `register()` in
   its `AppDelegate` and links with `-Xlinker -ignore_auto_link_library -Xlinker SwiftUICore` (else dyld crash
   below iOS 18: ld treats the product name `App` as an allowed client of SwiftUICore and links it directly; DEV
