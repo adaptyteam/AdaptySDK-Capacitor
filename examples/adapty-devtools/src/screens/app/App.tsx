@@ -9,6 +9,7 @@ import {
   WebPresentation,
   ErrorCodeName,
   AdaptyError,
+  type IdentifyParamsInput,
 } from '@adapty/capacitor';
 import { getApiKey, getIosBundle, getAndroidApplicationId, createLog, parsePlacementIds } from '../../helpers';
 import { useAppContext } from '../../contexts/AppContext';
@@ -30,13 +31,20 @@ import { RefundSection } from './sections/RefundSection';
 import { IntegrationSection } from './sections/IntegrationSection';
 import { ReportTransactionSection } from './sections/ReportTransactionSection';
 import {
+  buildAttributionPayload,
   CUSTOM_ATTRIBUTION_PAYLOAD,
   PROVIDER_ATTRIBUTION_PAYLOAD,
   sendCustomAttribution,
   sendProviderAttribution,
+  type AttributionPayloadKind,
   type ExternalAttributionProvider,
 } from '../../services/externalAttribution';
 import { buildActivateParams } from '../../services/activateParams';
+import {
+  buildPurchaseParams,
+  defaultPurchaseParamsConfig,
+  type PurchaseParamsConfig,
+} from '../../services/purchaseParams';
 import type { AdaptyPromotedProduct, AdaptyStoreMessageType } from '@adapty/capacitor';
 import { buyPromotedProduct, subscribeToPromotedPurchase } from '../../services/promotedPurchase';
 import { PromotedPurchaseSection } from './sections/PromotedPurchaseSection';
@@ -64,7 +72,7 @@ const App: React.FC = () => {
     placementId,
     onboardingPlacementId,
     locale,
-    flowViewLocale,
+    flowLocalization,
     flowViewLoadTimeout,
     timeout,
     maxAge,
@@ -90,7 +98,7 @@ const App: React.FC = () => {
     setPlacementId,
     setOnboardingPlacementId,
     setLocale,
-    setFlowViewLocale,
+    setFlowLocalization,
     setFlowViewLoadTimeout,
     setLoadTimeout,
     setMaxAge,
@@ -125,6 +133,14 @@ const App: React.FC = () => {
   const [appHandlesPromoted, setAppHandlesPromoted] = useState(false);
   const [jwsTransaction, setJwsTransaction] = useState('');
   const [promotedProduct, setPromotedProduct] = useState<AdaptyPromotedProduct | null>(null);
+
+  const [purchaseParams, setPurchaseParamsState] = useState<PurchaseParamsConfig>(defaultPurchaseParamsConfig);
+  const setPurchaseParams = (patch: Partial<PurchaseParamsConfig>) =>
+    setPurchaseParamsState((prev) => ({ ...prev, ...patch }));
+  const [attributionPayloadKind, setAttributionPayloadKind] = useState<AttributionPayloadKind>('valid');
+  const [omitAssetId, setOmitAssetId] = useState('none');
+  // Android identify param; empty = not sent
+  const [obfuscatedAccountId, setObfuscatedAccountId] = useState('');
 
   const [appMessageJson, setAppMessageJson] = useState(DEFAULT_APP_MESSAGE_JSON);
   const [appMessageOnAppear, setAppMessageOnAppear] = useState(false);
@@ -287,12 +303,23 @@ const App: React.FC = () => {
       });
       setFlow(flow);
 
-      // Fetch products
-      const productsResult = await adapty.getPaywallProducts({ flow });
-      setProducts(productsResult);
+      // Products are optional: a failure (no billing, a flow without products) must not unload the flow
+      let productsError: string | null = null;
+      try {
+        const productsResult = await adapty.getPaywallProducts({ flow });
+        setProducts(productsResult);
+      } catch (error) {
+        setProducts([]);
+        productsError =
+          error instanceof AdaptyError ? `#${error.adaptyCode} ${error.localizedDescription}` : String(error);
+        log('warn', 'Error fetching flow products, flow stays loaded', 'getPaywallProducts', false, {
+          error: String(error),
+        });
+      }
 
       const audienceType = forDefaultAudience ? 'for default audience' : '';
-      setResult(`Flow loaded ${audienceType}: ${flow.name}`);
+      const productsSuffix = productsError ? ` (products failed: ${productsError})` : '';
+      setResult(`Flow loaded ${audienceType}: ${flow.name}${productsSuffix}`);
     } catch (error) {
       log('error', 'Error fetching flow', forDefaultAudience ? 'getFlowForDefaultAudience' : 'getFlow', false, {
         error: String(error),
@@ -355,41 +382,54 @@ const App: React.FC = () => {
     }
   };
 
+  // A payload JSON.stringify rejects (cyclic) fails in JS before the bridge call: no request
   const updateCustomAttribution = async () => {
     if (!isActivated) return;
 
+    const payloadKind = attributionPayloadKind;
     try {
+      const attribution = buildAttributionPayload(payloadKind, CUSTOM_ATTRIBUTION_PAYLOAD);
       log('info', 'Updating attribution', 'updateExternalAttribution', false, {
         provider: 'custom',
-        attribution: CUSTOM_ATTRIBUTION_PAYLOAD,
+        payloadKind,
+        attribution,
       });
-      await sendCustomAttribution();
-      setResult('Attribution updated successfully (custom)');
+      await sendCustomAttribution(attribution);
+      log('info', 'Attribution updated', 'updateExternalAttribution', false, { provider: 'custom', payloadKind });
+      setResult(`Attribution updated successfully (custom, payload: ${payloadKind})`);
     } catch (error) {
       log('error', 'Error updating attribution', 'updateExternalAttribution', false, {
         error: String(error),
+        errorType: error instanceof AdaptyError ? `AdaptyError ${error.adaptyCode}` : (error as Error)?.name,
         provider: 'custom',
+        payloadKind,
       });
-      setResult(`Error updating attribution: ${error}`);
+      setResult(`Error updating attribution (custom, payload: ${payloadKind}): ${error}`);
     }
   };
 
   const updateProviderAttribution = async (provider: ExternalAttributionProvider) => {
     if (!isActivated) return;
 
+    const payloadKind = attributionPayloadKind;
     try {
+      const attribution = buildAttributionPayload(payloadKind, PROVIDER_ATTRIBUTION_PAYLOAD);
       log('info', 'Updating attribution', 'updateExternalAttribution', false, {
         provider,
-        attribution: PROVIDER_ATTRIBUTION_PAYLOAD,
+        payloadKind,
+        attribution,
       });
-      await sendProviderAttribution(provider);
-      setResult(`Attribution updated successfully (${provider})`);
+      await sendProviderAttribution(provider, attribution);
+      log('info', 'Attribution updated', 'updateExternalAttribution', false, { provider, payloadKind });
+      setResult(`Attribution updated successfully (${provider}, payload: ${payloadKind})`);
     } catch (error) {
       log('error', 'Error updating attribution', 'updateExternalAttribution', false, {
         error: String(error),
+        errorType: error instanceof AdaptyError ? `AdaptyError ${error.adaptyCode}` : (error as Error)?.name,
         provider,
+        payloadKind,
       });
-      setResult(`Error updating attribution: ${error}`);
+      setResult(`Error updating attribution (${provider}, payload: ${payloadKind}): ${error}`);
     }
   };
 
@@ -514,8 +554,13 @@ const App: React.FC = () => {
     if (!isActivated) return;
 
     try {
-      log('info', 'Making purchase', 'makePurchase', false, { productId: product.vendorProductId, product });
-      const result = await adapty.makePurchase({ product });
+      const params = buildPurchaseParams(purchaseParams);
+      log('info', 'Making purchase', 'makePurchase', false, {
+        productId: product.vendorProductId,
+        params: params ?? 'none',
+        product,
+      });
+      const result = await adapty.makePurchase({ product, ...(params ? { params } : {}) });
 
       const purchaseResult = result;
 
@@ -690,6 +735,16 @@ const App: React.FC = () => {
         <h3 className={styles.SectionTitle}>Identify User</h3>
         <div className={styles.InputGroup}>
           <input
+            id={elementIds.identify.obfuscatedAccountIdInput}
+            type="text"
+            value={obfuscatedAccountId}
+            onChange={(e) => setObfuscatedAccountId(e.target.value)}
+            placeholder="Android obfuscatedAccountId (identify; empty = not sent)"
+            className={styles.Input}
+          />
+        </div>
+        <div className={styles.InputGroup}>
+          <input
             id={elementIds.identify.customerUserIdInput}
             type="text"
             value={customerUserId}
@@ -731,7 +786,7 @@ const App: React.FC = () => {
       flow={flow}
       products={products}
       placementId={placementId}
-      flowViewLocale={flowViewLocale}
+      flowLocalization={flowLocalization}
       flowViewLoadTimeout={flowViewLoadTimeout}
       timeout={timeout}
       maxAge={maxAge}
@@ -742,6 +797,10 @@ const App: React.FC = () => {
       webPresentations={webPresentations}
       flowView={flowView}
       webPaywallUrl={webPaywallUrl}
+      purchaseParams={purchaseParams}
+      setPurchaseParams={setPurchaseParams}
+      omitAssetId={omitAssetId}
+      setOmitAssetId={setOmitAssetId}
       appMessageJson={appMessageJson}
       appMessageOnAppear={appMessageOnAppear}
       appMessageOnCustomAction={appMessageOnCustomAction}
@@ -752,7 +811,7 @@ const App: React.FC = () => {
       setAppMessageBeforePresent={setAppMessageBeforePresent}
       sendAppMessage={sendAppMessage}
       setPlacementId={setPlacementId}
-      setFlowViewLocale={setFlowViewLocale}
+      setFlowLocalization={setFlowLocalization}
       setFlowViewLoadTimeout={setFlowViewLoadTimeout}
       setLoadTimeout={setLoadTimeout}
       setMaxAge={setMaxAge}
@@ -913,21 +972,13 @@ const App: React.FC = () => {
     }
 
     try {
-      log('info', 'Identifying user', 'identify', false, { customerUserId });
+      const obfuscated = obfuscatedAccountId.trim();
+      const params: IdentifyParamsInput | undefined = obfuscated
+        ? { android: { obfuscatedAccountId: obfuscated } }
+        : undefined;
+      log('info', 'Identifying user', 'identify', false, { customerUserId, params: params ?? 'none' });
       if (isActivated) {
-        // You can optionally pass identity parameters:
-        // await adapty.identify({
-        //   customerUserId: customerUserId.trim(),
-        //   params: {
-        //     ios: {
-        //       appAccountToken: '550e8400-e29b-41d4-a716-446655440000' // Test UUID matching activate
-        //     },
-        //     android: {
-        //       obfuscatedAccountId: 'test-obfuscated-account-id-12345' // Test obfuscated ID matching activate
-        //     }
-        //   }
-        // });
-        await adapty.identify({ customerUserId: customerUserId.trim() });
+        await adapty.identify({ customerUserId: customerUserId.trim(), ...(params ? { params } : {}) });
         setResult(`User identified successfully with ID: ${customerUserId.trim()}`);
         await fetchProfile();
       } else {
@@ -1123,6 +1174,8 @@ const App: React.FC = () => {
       restorePurchases={restorePurchases}
       updateCustomAttribution={updateCustomAttribution}
       updateProviderAttribution={updateProviderAttribution}
+      attributionPayloadKind={attributionPayloadKind}
+      setAttributionPayloadKind={setAttributionPayloadKind}
       presentCodeRedemptionSheet={presentCodeRedemptionSheet}
       setLogLevel={setLogLevel}
       testSetFallback={testSetFallback}
@@ -1190,9 +1243,11 @@ const App: React.FC = () => {
         ref={flowRef}
         flow={flow}
         customTagsJson={customTagsJson}
-        locale={flowViewLocale}
+        localization={flowLocalization}
         loadTimeout={flowViewLoadTimeout}
         flowView={flowView}
+        purchaseParams={purchaseParams}
+        omitAssetId={omitAssetId}
         appMessageJson={appMessageJson}
         appMessageOnAppear={appMessageOnAppear}
         appMessageOnCustomAction={appMessageOnCustomAction}

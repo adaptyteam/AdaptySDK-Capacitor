@@ -51,8 +51,16 @@ document.querySelector('[data-vendor-product-id="my.product"]').id; // flow-prod
 | `flow-fetch-policy-select` | `elementIds.flow.fetchPolicySelect` | src/screens/app/sections/FlowSection.tsx |
 | `flow-web-paywall-open-in-select` | `elementIds.flow.webPaywallOpenInSelect` | src/screens/app/sections/FlowSection.tsx |
 | `flow-view-locale-input` | `elementIds.flow.viewLocaleInput` | src/screens/app/sections/FlowSection.tsx |
+| `flow-preferred-locales-input` | `elementIds.flow.preferredLocalesInput` | src/screens/app/sections/FlowSection.tsx |
+| `flow-localization-resolver-select` | `elementIds.flow.localizationResolverSelect` | src/screens/app/sections/FlowSection.tsx |
+| `flow-custom-resolver-mode-select` | `elementIds.flow.customResolverModeSelect` | src/screens/app/sections/FlowSection.tsx |
+| `flow-custom-resolver-value-input` | `elementIds.flow.customResolverValueInput` | src/screens/app/sections/FlowSection.tsx |
+| `flow-custom-resolver-delay-input` | `elementIds.flow.customResolverDelayInput` | src/screens/app/sections/FlowSection.tsx |
+| `flow-custom-resolver-calls-value` | `elementIds.flow.customResolverCallsValue` | src/screens/app/sections/FlowSection.tsx |
+| `flow-custom-resolver-reset-btn` | `elementIds.flow.customResolverResetBtn` | src/screens/app/sections/FlowSection.tsx |
 | `flow-view-load-timeout-input` | `elementIds.flow.viewLoadTimeoutInput` | src/screens/app/sections/FlowSection.tsx |
 | `flow-custom-tags-textarea` | `elementIds.flow.customTagsTextarea` | src/screens/app/sections/FlowSection.tsx |
+| `flow-omit-asset-select` | `elementIds.flow.omitAssetSelect` | src/screens/app/sections/FlowSection.tsx |
 | `flow-app-message-textarea` | `elementIds.flow.appMessageTextarea` | src/screens/app/sections/FlowSection.tsx |
 | `flow-send-app-message-btn` | `elementIds.flow.sendAppMessageBtn` | src/screens/app/sections/FlowSection.tsx |
 | `flow-app-message-on-appear-toggle` | `elementIds.flow.appMessageOnAppearToggle` | src/screens/app/sections/FlowSection.tsx |
@@ -96,6 +104,7 @@ document.querySelector('[data-vendor-product-id="my.product"]').id; // flow-prod
 | id | registry path | used in |
 | --- | --- | --- |
 | `identify-customer-user-id-input` | `elementIds.identify.customerUserIdInput` | src/screens/app/App.tsx |
+| `identify-obfuscated-account-id-input` | `elementIds.identify.obfuscatedAccountIdInput` | src/screens/app/App.tsx |
 | `identify-submit-btn` | `elementIds.identify.submitBtn` | src/screens/app/App.tsx |
 
 ## integration
@@ -169,6 +178,7 @@ document.querySelector('[data-vendor-product-id="my.product"]').id; // flow-prod
 | `other-restore-purchases-btn` | `elementIds.otherActions.restorePurchasesBtn` | src/screens/app/sections/OtherActionsSection.tsx |
 | `other-update-custom-attribution-btn` | `elementIds.otherActions.updateCustomAttributionBtn` | src/screens/app/sections/OtherActionsSection.tsx |
 | `other-update-attribution-{key}-btn` | `elementIds.otherActions.updateProviderAttributionBtn` | src/screens/app/sections/OtherActionsSection.tsx |
+| `other-attribution-payload-select` | `elementIds.otherActions.attributionPayloadSelect` | src/screens/app/sections/OtherActionsSection.tsx |
 | `other-code-redemption-btn` | `elementIds.otherActions.codeRedemptionBtn` | src/screens/app/sections/OtherActionsSection.tsx |
 | `other-set-log-level-btn` | `elementIds.otherActions.setLogLevelBtn` | src/screens/app/sections/OtherActionsSection.tsx |
 | `other-set-fallback-btn` | `elementIds.otherActions.setFallbackBtn` | src/screens/app/sections/OtherActionsSection.tsx |
@@ -213,6 +223,16 @@ document.querySelector('[data-vendor-product-id="my.product"]').id; // flow-prod
 | `promoted-use-app-handler-btn` | `elementIds.promoted.useAppHandlerBtn` | src/screens/app/sections/PromotedPurchaseSection.tsx |
 | `promoted-last-product-value` | `elementIds.promoted.lastProductValue` | src/screens/app/sections/PromotedPurchaseSection.tsx |
 | `promoted-buy-btn` | `elementIds.promoted.buyBtn` | src/screens/app/sections/PromotedPurchaseSection.tsx |
+
+## purchaseParams
+
+| id | registry path | used in |
+| --- | --- | --- |
+| `purchase-params-old-sub-select` | `elementIds.purchaseParams.oldSubSelect` | src/screens/app/sections/PurchaseParamsControls.tsx |
+| `purchase-params-replacement-mode-select` | `elementIds.purchaseParams.replacementModeSelect` | src/screens/app/sections/PurchaseParamsControls.tsx |
+| `purchase-params-offer-personalized-toggle` | `elementIds.purchaseParams.offerPersonalizedToggle` | src/screens/app/sections/PurchaseParamsControls.tsx |
+| `purchase-params-offer-personalized-value` | `elementIds.purchaseParams.offerPersonalizedValue` | src/screens/app/sections/PurchaseParamsControls.tsx |
+| `purchase-params-json-value` | `elementIds.purchaseParams.jsonValue` | src/screens/app/sections/PurchaseParamsControls.tsx |
 
 ## refund
 

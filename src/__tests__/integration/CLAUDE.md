@@ -5,17 +5,25 @@
 ### `adapty-handler/` — Bridge Protocol Tests
 Tests SDK method communication with native: JS (camelCase) → encode → snake_case JSON → Capacitor bridge → decode → JS.
 Uses `NativeModuleMock` spy to verify exact request format and response parsing.
-**89 tests** across 16 test files covering all major SDK methods:
-- activation (30 tests), attribution (3), configuration (3), event-listeners (5)
-- installation (4), ios-specific (6), onboarding (3), flow (7)
-- products (2), profile (2), promoted-purchase-event (10), purchase (5)
-- purchase-event (1), restore-purchases (1), store-messages (8), user-management (3), web-paywall (4)
+**157 tests** across 19 test files covering all major SDK methods:
+- activation (37 tests), attribution (6), configuration (6), event-listeners (5)
+- flow (11), flow-localization-event (20), installation (4), ios-specific (6), onboarding (7)
+- preload (6), products (8), profile (6), promoted-purchase-event (10), purchase (6)
+- purchase-event (1), restore-purchases (1), store-messages (9), user-management (3), web-paywall (5)
 
 `promoted-purchase-event.test.ts` is the App Store promoted-purchase suite: it
 pins who completes the purchase (the SDK default vs. an app handler) and the
 concurrency invariant behind it — one native `did_receive_promoted_purchase`
 must produce at most one `make_promoted_purchase`, across racing `activate()`
 calls and a `removeAllListeners()` that overlaps an unresolved subscribe.
+
+`flow-localization-event.test.ts` covers custom flow localization resolvers: a
+`flow_view_did_ask_localization` is answered with one
+`flow_view_did_answer_localization` routed by `resolver_id`, without `result`
+when there is no valid answer. The ask subscription is made once across racing
+`activate()` calls, retried after a failure (by the next `activate()` or before
+a view with a custom resolver is created; if that fails too, the create request
+uses the fallback resolver without `custom_id`) and kept by `removeAllListeners()`.
 
 Counts are a snapshot; regenerate them with
 `npx jest src/__tests__/integration/ --json` when suites change.
@@ -24,14 +32,14 @@ Counts are a snapshot; regenerate them with
 Tests SDK UI controller methods (FlowViewController, OnboardingViewController) for bridge communication:
 JS (camelCase) → encode → snake_case JSON → Capacitor bridge → decode → JS.
 Uses `NativeModuleMock` spy to verify exact request format and response parsing.
-**14 tests** across 2 test files:
-- flow-view-controller-methods (10 tests): createFlowView, present, dismiss, showDialog
+**34 tests** across 2 test files:
+- flow-view-controller-methods (30 tests): createFlowView (incl. localization params and custom resolver registration), present, dismiss, destroy, showDialog, sendAppMessage, onCustomAction
 - onboarding-view-controller-methods (4 tests): createOnboardingView, present, dismiss
 
 ## Shared Utilities (`shared/`)
 
 ### `bridge-samples/` — Typed Request/Response Fixtures
-Organized by domain: `activation.ts`, `configuration.ts`, `events.ts`, `flow.ts`, `flow-reply-events.ts`, `installation.ts`, `ios-specific.ts`, `onboarding.ts`, `profile.ts`, `purchase.ts`, `store-messages.ts`, `ui-methods.ts`, `user-management.ts` (plus shared `common.ts`).
+Organized by domain: `activation.ts`, `configuration.ts`, `events.ts`, `flow.ts`, `flow-reply-events.ts`, `installation.ts`, `ios-specific.ts`, `onboarding.ts`, `preload.ts`, `profile.ts`, `purchase.ts`, `store-messages.ts`, `ui-methods.ts`, `user-management.ts` (plus shared `common.ts`).
 All samples are **strictly typed** against `api.d.ts` — compile-time validation catches API drift.
 Re-exported via `index.ts` barrel.
 
@@ -87,8 +95,8 @@ JS API call (camelCase)
 
 ## Running Tests
 ```bash
-npx jest src/__tests__/integration/                   # All integration tests (103 tests)
-npx jest src/__tests__/integration/adapty-handler/    # Bridge protocol tests (89 tests)
-npx jest src/__tests__/integration/ui-builder/        # UI ViewController tests (14 tests)
+npx jest src/__tests__/integration/                   # All integration tests (191 tests)
+npx jest src/__tests__/integration/adapty-handler/    # Bridge protocol tests (157 tests)
+npx jest src/__tests__/integration/ui-builder/        # UI ViewController tests (34 tests)
 npx jest src/__tests__/integration/adapty-handler/activation.test.ts  # Just activation
 ```

@@ -1,4 +1,4 @@
-import { AdaptyError, generateId } from '@adapty/core';
+import { AdaptyError, generateId, getFlowCustomLocalizationResolver } from '@adapty/core';
 
 import type { Adapty } from '../adapty';
 import { coderFactory } from '../coders/factory';
@@ -7,6 +7,7 @@ import type { AdaptyFlow } from '../types';
 import type { components } from '../types/api';
 import { mapValues, withErrorContext } from '../utils';
 
+import { flowLocalizationRegistry } from './flow-localization-registry';
 import { FlowViewEmitter } from './flow-view-emitter';
 import type {
   AdaptyFlowMessage,
@@ -16,18 +17,49 @@ import type {
   AdaptyUiDialogActionType,
   FlowEventHandlers,
   AdaptyIOSPresentationStyle,
+  FlowCustomLocalizationResolver,
 } from './types';
 import { DEFAULT_FLOW_EVENT_HANDLERS } from './types';
 
 type Req = components['requests'];
 
-const DEFAULT_PARAMS: CreateFlowViewParamsInput = {
+const CREATE_FLOW_VIEW_METHOD = 'adapty_ui_create_flow_view';
+
+const DEFAULT_PARAMS: Omit<CreateFlowViewParamsInput, 'preferredLocales'> = {
   prefetchProducts: true,
   loadTimeoutMs: 5000,
   android: {
     enableSafeArea: true,
   },
 };
+
+type LocalizationPlan = {
+  params: CreateFlowViewParamsInput;
+  customResolver?: FlowCustomLocalizationResolver;
+};
+
+/**
+ * Keeps the custom resolver only while the SDK can answer native's ask; otherwise
+ * sends its fallback resolver, so native does not wait for an answer nobody would send.
+ */
+async function planLocalization(params: CreateFlowViewParamsInput, adapty: Adapty): Promise<LocalizationPlan> {
+  const strategy = params.localizationStrategy;
+  const customResolver = getFlowCustomLocalizationResolver(strategy);
+  if (!customResolver) {
+    return { params };
+  }
+  if (await adapty.ensureFlowLocalizationSubscription()) {
+    return { params, customResolver };
+  }
+
+  const fallbackResolver = (typeof strategy === 'object' && strategy.fallbackResolver) || 'auto';
+  Log.warn(
+    CREATE_FLOW_VIEW_METHOD,
+    () =>
+      `Custom localization resolver is skipped: the SDK could not subscribe to flow localization asks; the ${fallbackResolver} resolver is used.`,
+  );
+  return { params: { ...params, localizationStrategy: fallbackResolver } };
+}
 
 /**
  * Controller for managing flow views.
@@ -45,10 +77,15 @@ export class FlowViewController {
   private viewEmitter: FlowViewEmitter | null = null;
 
   /**
-   * The localization the view was actually built with.
+   * The localization the view was built with.
    *
    * @remarks
-   * May differ from the requested localization if it is not available in the flow.
+   * Chosen by {@link CreateFlowViewParamsInput.localizationStrategy} from the
+   * flow's localizations for {@link CreateFlowViewParamsInput.preferredLocales}.
+   * The built-in resolver falls back to the flow's default localization when
+   * nothing matches or the list is empty; a `customResolver`, if set, is asked
+   * first (also with an empty list) and may choose any of the flow's
+   * localizations. May be absent.
    */
   public locale?: string;
 
@@ -66,29 +103,38 @@ export class FlowViewController {
     const controller = new FlowViewController(adaptyPlugin);
 
     const ctx = new LogContext();
-    const methodKey = 'adapty_ui_create_flow_view';
+    const methodKey = CREATE_FLOW_VIEW_METHOD;
     const log = ctx.call({ methodName: methodKey });
     log.start(() => ({ flow, params }));
 
     const flowCoder = coderFactory.createFlowCoder();
     const paramsCoder = coderFactory.createUiCreateFlowViewParamsCoder();
-    const paramsWithDefaults: CreateFlowViewParamsInput = {
-      ...DEFAULT_PARAMS,
-      ...params,
-    };
+    // Native asks the resolver only while the view is being created
+    const { params: paramsWithDefaults, customResolver } = await planLocalization(
+      { ...DEFAULT_PARAMS, ...params },
+      adaptyPlugin,
+    );
+    const customLocalizationResolverId = customResolver ? flowLocalizationRegistry.register(customResolver) : undefined;
 
-    const data: Req['AdaptyUICreateFlowView.Request'] = {
-      method: methodKey,
-      flow: flowCoder.encode(flow),
-      ...paramsCoder.encode(paramsWithDefaults),
-    };
+    let result: AdaptyUiView;
+    try {
+      const data: Req['AdaptyUICreateFlowView.Request'] = {
+        method: methodKey,
+        flow: flowCoder.encode(flow),
+        ...paramsCoder.encode(paramsWithDefaults, { customLocalizationResolverId }),
+      };
 
-    const result = (await controller.adaptyPlugin.handleMethodCall(
-      methodKey,
-      JSON.stringify(data),
-      ctx,
-      log,
-    )) as AdaptyUiView;
+      result = (await controller.adaptyPlugin.handleMethodCall(
+        methodKey,
+        JSON.stringify(data),
+        ctx,
+        log,
+      )) as AdaptyUiView;
+    } finally {
+      if (customLocalizationResolverId) {
+        flowLocalizationRegistry.unregister(customLocalizationResolverId);
+      }
+    }
     controller.id = result.id;
     controller.locale = result.locale;
     controller.viewEmitter = new FlowViewEmitter(controller.id, controller.adaptyPlugin);
@@ -128,7 +174,7 @@ export class FlowViewController {
    * import { adapty, createFlowView } from '@adapty/capacitor';
    *
    * const flow = await adapty.getFlow({ placementId: 'YOUR_PLACEMENT_ID' });
-   * const view = await createFlowView(flow);
+   * const view = await createFlowView(flow, { preferredLocales: [] });
    * await view.present();
    * ```
    *
@@ -182,7 +228,7 @@ export class FlowViewController {
    * ```typescript
    * import { createFlowView } from '@adapty/capacitor';
    *
-   * const view = await createFlowView(flow);
+   * const view = await createFlowView(flow, { preferredLocales: [] });
    * await view.present();
    * // ... later
    * await view.dismiss({ destroy: true });
@@ -242,7 +288,7 @@ export class FlowViewController {
    * ```typescript
    * import { createFlowView } from '@adapty/capacitor';
    *
-   * const view = await createFlowView(flow);
+   * const view = await createFlowView(flow, { preferredLocales: [] });
    * await view.present();
    * await view.dismiss({ destroy: false })
    * // ... later
@@ -358,7 +404,7 @@ export class FlowViewController {
    * ```typescript
    * import { createFlowView } from '@adapty/capacitor';
    *
-   * const view = await createFlowView(flow);
+   * const view = await createFlowView(flow, { preferredLocales: [] });
    * await view.setEventHandlers({
    *   onAppeared: () => {
    *     view.sendAppMessage({ coins: 10 }).catch((error) => console.warn(error));
@@ -433,7 +479,7 @@ export class FlowViewController {
    * ```typescript
    * import { createFlowView } from '@adapty/capacitor';
    *
-   * const view = await createFlowView(flow);
+   * const view = await createFlowView(flow, { preferredLocales: [] });
    *
    * const unsubscribe = await view.setEventHandlers({
    *   onPurchaseStarted: (product) => {
@@ -535,7 +581,7 @@ export class FlowViewController {
    *
    * @example
    * ```typescript
-   * const view = await createFlowView(flow);
+   * const view = await createFlowView(flow, { preferredLocales: [] });
    * await view.setEventHandlers({ onPurchaseCompleted: handlePurchase });
    *
    * // Later, clear all handlers

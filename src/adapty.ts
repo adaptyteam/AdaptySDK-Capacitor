@@ -49,6 +49,7 @@ import type {
   ReportTransactionParamsInput,
 } from './types/inputs';
 import type { MethodName } from './types/method-types';
+import { FlowLocalizationResponder } from './ui-builder/flow-localization-responder';
 import { filterUndefined, mergeOptions, withErrorContext } from './utils';
 import VERSION from './version';
 
@@ -70,6 +71,8 @@ export class Adapty implements AdaptyPlugin {
   private activating: Promise<void> | null = null;
   private resolveHeldActivation?: (() => Promise<void>) | null = null;
   private readonly emitter = new AdaptyEmitter();
+  // Answers flow localization asks from the JS custom resolvers
+  private readonly flowLocalizationResponder = new FlowLocalizationResponder(this);
   private nonWaitingMethods: MethodName[] = [
     'activate',
     'is_activated',
@@ -211,6 +214,8 @@ export class Adapty implements AdaptyPlugin {
     // deferred-activation path — skips performActivation, so installing it
     // there would leave those paths deaf to the event.
     await this.addPromotedPurchaseListener();
+    // Same reason: a flow view asks its custom localization resolver over an event
+    await this.ensureFlowLocalizationSubscription();
 
     // Prevent multiple activations
     if (this.activating) {
@@ -276,6 +281,27 @@ export class Adapty implements AdaptyPlugin {
       );
     } catch (error) {
       Log.warn('activate', () => `Failed to add the internal promoted-purchase listener: ${error}`);
+    }
+  }
+
+  /**
+   * Subscribes to flow localization asks unless a subscription is live.
+   *
+   * @remarks
+   * Called on activation and before creating a flow view with a custom
+   * resolver, so one failed attempt is retried. A failure must not fail either
+   * call: custom resolvers then fall back to the built-in one.
+   *
+   * @returns whether a live subscription exists.
+   * @internal
+   */
+  async ensureFlowLocalizationSubscription(): Promise<boolean> {
+    try {
+      await this.flowLocalizationResponder.subscribe();
+      return true;
+    } catch (error) {
+      Log.warn('ensureFlowLocalizationSubscription', () => `Failed to subscribe to flow localization asks: ${error}`);
+      return false;
     }
   }
 
@@ -1886,7 +1912,8 @@ export class Adapty implements AdaptyPlugin {
    * after the teardown, so App Store promoted purchases keep being completed
    * automatically. Your own `'onPromotedPurchaseReceived'` listener, however,
    * is dropped with the rest, and that SDK default resumes in its place —
-   * re-register the listener if the app still owns completion.
+   * re-register the listener if the app still owns completion. The SDK's
+   * subscription that answers flow localization asks is kept as it is.
    *
    * @returns A promise that resolves when all listeners are removed.
    *

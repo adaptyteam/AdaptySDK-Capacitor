@@ -144,6 +144,31 @@ export function getLogLevelColor(level: string): string {
  * Generate a unique ID for logs
  * Uses crypto.randomUUID() if available, otherwise falls back to timestamp + random
  */
+// Log params may hold what JSON.stringify rejects (e.g. a cyclic attribution payload): never throw
+export function safeStringify(value: unknown, space?: number): string {
+  const ancestors: unknown[] = [];
+  return JSON.stringify(
+    value,
+    function (this: unknown, _key: string, val: unknown) {
+      if (typeof val === 'function') {
+        return `[Function: ${val.name || 'anonymous'}]`;
+      }
+      if (typeof val !== 'object' || val === null) {
+        return val;
+      }
+      while (ancestors.length > 0 && ancestors[ancestors.length - 1] !== this) {
+        ancestors.pop();
+      }
+      if (ancestors.includes(val)) {
+        return '[Circular]';
+      }
+      ancestors.push(val);
+      return val;
+    },
+    space,
+  );
+}
+
 export function generateLogId(): string {
   if (typeof crypto !== 'undefined' && crypto.randomUUID) {
     return crypto.randomUUID();

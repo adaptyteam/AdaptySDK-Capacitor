@@ -14,6 +14,10 @@ export type {
   AdaptyPermission,
   FlowPermissionResponse,
   FlowPermissionStatus,
+  FlowLocalizationStrategy,
+  FlowLocalizationResolver,
+  FlowCustomLocalizationResolver,
+  FlowLocalizationSource,
 } from './types';
 export { AdaptyUiDialogActionType } from './types';
 
