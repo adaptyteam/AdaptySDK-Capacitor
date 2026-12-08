@@ -24,7 +24,7 @@
     "test-wvd": "node scripts/webview-driver/run-tests.mjs",
     "test-app-message": "node --experimental-strip-types --disable-warning=ExperimentalWarning --test scripts/app-message.test.mts",
     "update-cap-config": "yarn cap copy && yarn cap sync",
-    "update-native-modules": "xcodebuild -project ios/App/App.xcodeproj -resolvePackageDependencies && yarn run update-cap-config",
+    "update-native-modules": "yarn run update-cap-config && xcodebuild -project ios/App/App.xcodeproj -resolvePackageDependencies",
     "android": "yarn build && yarn cap run android",
     "ios": "yarn build && yarn cap run ios",
     "dev:ios": "yarn cap run ios --no-sync --url http://192.168.1.76:5173",
