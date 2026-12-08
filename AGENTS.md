@@ -106,6 +106,15 @@ lock was generated from exactly this manifest. No network, no SwiftPM invocation
 The lock is not published — it is absent from `files` in `package.json`, and SwiftPM reads a
 `Package.resolved` only for the root package, so consumers of `@adapty/capacitor` never see it.
 
+### Capacitor dependency (iOS)
+
+The root manifest depends on `ionic-team/capacitor` `from: "9.0.0"`. In an SPM app, `cap sync` rewrites every
+plugin manifest to the app's `CapApp-SPM/symlinks/capacitor-ios`; the devtools app links the plugin, so that is the
+root `Package.swift`, which shows as modified after a devtools sync. The devtools Xcode build needs the rewrite, but
+never commit it: the guard (`scripts/check-spm-capacitor-dependency.cjs`, lint-staged + Jest) refuses it.
+`git restore --source=HEAD --staged --worktree Package.swift` restores the committed form; run `yarn cap sync ios` in
+the example again before building it.
+
 ### Examples
 
 - `examples/adapty-devtools/` - Full devtools app (React + Capacitor) - has its own CLAUDE.md

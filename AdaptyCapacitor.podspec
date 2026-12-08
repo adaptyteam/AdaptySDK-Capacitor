@@ -20,7 +20,7 @@ Pod::Spec.new do |s|
   s.author = package['author']
   s.source = { :git => repository, :tag => "v#{s.version}" }
   s.source_files = 'ios/Sources/**/*.{swift,h,m,c,cc,mm,cpp}'
-  s.ios.deployment_target = '15.0'
+  s.ios.deployment_target = '16.0'
   s.dependency 'Capacitor'
   s.dependency 'Adapty', adapty_ios_version
   s.dependency 'AdaptyUI', adapty_ios_version
