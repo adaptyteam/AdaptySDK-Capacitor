@@ -6,7 +6,7 @@ This file provides guidance to LLM when working with code in this repository.
 
 Official Capacitor plugin for Adapty SDK - bridges native iOS (Swift) and Android (Kotlin) functionality to hybrid applications. Web platform provides mock API only.
 
-**Package**: `@adapty/capacitor` | **Capacitor**: 8.x | **Platforms**: iOS, Android
+**Package**: `@adapty/capacitor` | **Capacitor**: 9.x | **Platforms**: iOS, Android
 
 ## Common Commands
 
