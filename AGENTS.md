@@ -110,10 +110,11 @@ The lock is not published — it is absent from `files` in `package.json`, and S
 
 The root manifest depends on `ionic-team/capacitor` `from: "9.0.0"`. In an SPM app, `cap sync` rewrites every
 plugin manifest to the app's `CapApp-SPM/symlinks/capacitor-ios`; the devtools app links the plugin, so that is the
-root `Package.swift`, which shows as modified after a devtools sync. The devtools Xcode build needs the rewrite, but
-never commit it: the guard (`scripts/check-spm-capacitor-dependency.cjs`, lint-staged + Jest) refuses it.
-`git restore --source=HEAD --staged --worktree Package.swift` restores the committed form; run `yarn cap sync ios` in
-the example again before building it.
+root `Package.swift`, which shows as modified after a devtools sync; the devtools Xcode build also rewrites the root
+`Package.resolved`. The build needs the rewrite, but never commit either file in that state: the guard
+(`scripts/check-spm-capacitor-dependency.cjs`, lint-staged + Jest) refuses the manifest.
+`git restore --source=HEAD --staged --worktree Package.swift Package.resolved` restores the committed form; run
+`yarn cap sync ios` in the example again before building it.
 
 ### Examples
 

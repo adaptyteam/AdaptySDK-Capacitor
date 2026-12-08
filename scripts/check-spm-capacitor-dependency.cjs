@@ -12,7 +12,7 @@ const REQUIRED = [
   '.product(name: "Capacitor", package: "capacitor")',
 ];
 
-const RESTORE = 'git restore --source=HEAD --staged --worktree Package.swift';
+const RESTORE = 'git restore --source=HEAD --staged --worktree Package.swift Package.resolved';
 
 /** Returns one message per problem; `[]` for the committed form. */
 function checkCapacitorDependency(manifest) {

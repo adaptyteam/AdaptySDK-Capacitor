@@ -26,7 +26,7 @@ test('accepts the committed Package.swift', () => expect(checkCapacitorDependenc
 test('rejects a manifest rewritten by cap sync', () => {
   const errors = checkCapacitorDependency(REWRITTEN);
   expect(errors.length).toBeGreaterThan(0);
-  expect(errors.join('\n')).toContain('git restore --source=HEAD --staged --worktree Package.swift');
+  expect(errors.join('\n')).toContain('git restore --source=HEAD --staged --worktree Package.swift Package.resolved');
 });
 
 test('rejects the Capacitor 8 binary package', () => expect(checkCapacitorDependency(CAPACITOR_8)).not.toEqual([]));

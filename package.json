@@ -118,7 +118,7 @@
     "*.swift": [
       "node-swiftlint --fix --format"
     ],
-    "Package.swift": "node scripts/check-spm-capacitor-dependency.cjs"
+    "./Package.swift": "node scripts/check-spm-capacitor-dependency.cjs"
   },
   "capacitor": {
     "ios": {
