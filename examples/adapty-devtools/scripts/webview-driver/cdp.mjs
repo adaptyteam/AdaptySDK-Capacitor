@@ -68,8 +68,8 @@ function capacitorAppName() {
  * - the hostname Capacitor serves from, `localhost`, which nothing the app presents shares;
  * - failing that, the document title, which equals capacitor.config.json's `appName`.
  *
- * The title rule is not a nicety: `yarn dev:android` runs `cap run android --live-reload
- * --host <ip> --port 5173`, so Capacitor sets `server.url` and the app is served from an IP.
+ * The title rule is not a nicety: `yarn dev:android` runs `cap run android --no-sync --url
+ * http://<ip>:5173`, so Capacitor sets `server.url` and the app is served from an IP.
  * On the url rule alone that setup found no page and fell back to the first one — the
  * onboarding — reinstating the exact bug this function exists to prevent.
  *

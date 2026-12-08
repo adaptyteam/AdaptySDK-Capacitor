@@ -51,7 +51,7 @@ test('non-page targets are skipped', () => {
   assert.equal(selectAppTarget([worker, appPage], opts), appPage);
 });
 
-// `yarn dev:android` runs `cap run android --live-reload --host 192.168.1.76 --port 5173`, so
+// `yarn dev:android` runs `cap run android --no-sync --url http://192.168.1.76:5173`, so
 // Capacitor sets server.url and the app is NOT on localhost. Falling back to the first page here
 // put the driver straight back on the onboarding — the exact bug this module exists to avoid.
 test('the app is found under live-reload, where it is served from an IP', () => {
