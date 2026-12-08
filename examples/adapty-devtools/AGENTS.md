@@ -18,10 +18,11 @@ each app's own root. `yarn wvd` honours `WVD_APP_ROOT` for the same reason.
 
 See [Capacitor Environment Setup](https://capacitorjs.com/docs/getting-started/environment-setup) for full details.
 
-- Node.js 22+
+- Node.js 24+
 - JDK 21 (Android)
 - Xcode 26+ with Command Line Tools (`xcode-select --install`)
-- Swift Package Manager (iOS dependencies; no CocoaPods)
+- Swift Package Manager (iOS dependencies; no CocoaPods). `cap sync` rewrites the root `Package.swift`; never commit
+  it — see "Capacitor dependency (iOS)" in the [root AGENTS.md](../../AGENTS.md#capacitor-dependency-ios)
 - Yarn (not npm)
 - Ruby 2.7+ (for link-assets script)
 
@@ -36,8 +37,8 @@ yarn tsc                    # TypeScript check (no emit)
 # Mobile development
 yarn ios                    # Build and run on iOS simulator
 yarn android                # Build and run on Android emulator
-yarn dev:ios                # Live reload on iOS
-yarn dev:android            # Live reload on Android
+yarn dev:ios                # Live reload on iOS (`--url` to the Vite dev server)
+yarn dev:android            # Live reload on Android (`--url` to the Vite dev server)
 
 # Capacitor sync
 yarn update-cap-config      # Copy and sync Capacitor config
