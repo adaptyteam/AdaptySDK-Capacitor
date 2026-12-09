@@ -35,7 +35,7 @@ concurrency:
 
 jobs:
   build-ios-spm:
-    runs-on: macos-26
+    runs-on: xcode-27
     name: iOS Build (SPM, Debug + Release)
     timeout-minutes: 60
 
@@ -52,7 +52,7 @@ jobs:
     - name: Select Xcode
       uses: maxim-lobanov/setup-xcode@v1.7.0
       with:
-        xcode-version: '26.6'
+        xcode-version: '27.2'
 
     - name: Cache node_modules
       uses: actions/cache@v5
@@ -158,7 +158,7 @@ jobs:
       run: node ../../scripts/check-ios-app.cjs pin --resolved=ios/App/App.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
 
   build-ios-pods:
-    runs-on: macos-26
+    runs-on: xcode-27
     name: iOS Build (CocoaPods, Debug + Release)
     timeout-minutes: 60
     env:
@@ -177,7 +177,7 @@ jobs:
     - name: Select Xcode
       uses: maxim-lobanov/setup-xcode@v1.7.0
       with:
-        xcode-version: '26.6'
+        xcode-version: '27.2'
 
     - name: Cache node_modules
       uses: actions/cache@v5

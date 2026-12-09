@@ -50,6 +50,7 @@ export const elementIds = {
   identify: {
     customerUserIdInput: 'identify-customer-user-id-input',
     obfuscatedAccountIdInput: 'identify-obfuscated-account-id-input',
+    appAccountTokenInput: 'identify-app-account-token-input',
     submitBtn: 'identify-submit-btn',
   },
   profile: {

@@ -362,15 +362,15 @@
   resolved "https://registry.yarnpkg.com/@bugsnag/safe-json-stringify/-/safe-json-stringify-6.1.0.tgz#b5d1659134704210a1e8fcecdc66ea2f52ce2a6d"
   integrity sha512-ImA35rnM7bGr+J30R979FQ95BhRB4UO1KfJA0J2sVqc8nwnrS9hhE5mkTmQWMs8Vh1Da+hkLKs5jJB4JjNZp4A==
 
-"@capacitor/android@^8.0.0":
-  version "8.0.1"
-  resolved "https://registry.yarnpkg.com/@capacitor/android/-/android-8.0.1.tgz"
-  integrity sha512-Mrk2MFKSg9YA4BPLKm03wwFnGKcvzNBERUTcxjW1NkLrF6YhJwygAT69f/YGopFvOhhqdnDPsuZuASUfmpkSpw==
+"@capacitor/android@^9.0.0":
+  version "9.1.1"
+  resolved "https://registry.yarnpkg.com/@capacitor/android/-/android-9.1.1.tgz#35ed5cab99632fcdd0badc4b7f8fa3fd7cff9f86"
+  integrity sha512-q98zm3KK97K9fpHewx4Tw4KW4G09/lS6cyYKepAHMfJ9vhgHDQ2nWJ2AjDxwH34zM4q110YuCvwNkO9Jw9J/OQ==
 
-"@capacitor/core@^8.0.0":
-  version "8.0.1"
-  resolved "https://registry.yarnpkg.com/@capacitor/core/-/core-8.0.1.tgz"
-  integrity sha512-5UqSWxGMp/B8KhYu7rAijqNtYslhcLh+TrbfU48PfdMDsPfaU/VY48sMNzC22xL8BmoFoql/3SKyP+pavTOvOA==
+"@capacitor/core@^9.0.0":
+  version "9.1.1"
+  resolved "https://registry.yarnpkg.com/@capacitor/core/-/core-9.1.1.tgz#db3ed308e8206345fc6cd768c380ba5978929f91"
+  integrity sha512-0gHa12oHr3CPG7MzzPY9psCKDJlcyCNNRE3PEJ7ZaiH+TZs9lZM8kve9p/sJM2YPGLSnOzCNUoCoJH2+JtZqzQ==
   dependencies:
     tslib "^2.1.0"
 
@@ -384,10 +384,10 @@
     minimist "^1.2.8"
     typescript "~4.2.4"
 
-"@capacitor/ios@^8.0.0":
-  version "8.0.1"
-  resolved "https://registry.yarnpkg.com/@capacitor/ios/-/ios-8.0.1.tgz"
-  integrity sha512-pDxwQtx3n07DBhRKFGvYh4g00ruIsT7HxPm6IIT+tJD8VuTNgwgWYmEOZzfHkG6mZuCe03KqCsuD+aVmg5Rctg==
+"@capacitor/ios@^9.0.0":
+  version "9.1.1"
+  resolved "https://registry.yarnpkg.com/@capacitor/ios/-/ios-9.1.1.tgz#36cd97614f5663b155e5a9efcb6e29ea306401e4"
+  integrity sha512-fg4ylRnk52MsxcHdwZrXqw8+TT1oULDXX+eowHIwu68aUahBuz+Wgj1WzM/T+SHc0k6gEsKMNBNLnyeZQ+F2xg==
 
 "@chevrotain/cst-dts-gen@11.0.3":
   version "11.0.3"
