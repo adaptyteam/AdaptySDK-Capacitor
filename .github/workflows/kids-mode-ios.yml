@@ -31,7 +31,7 @@ concurrency:
 
 jobs:
   verify-kids-mode-ios:
-    runs-on: macos-26
+    runs-on: xcode-27
     name: Verify Kids Mode (iOS, ${{ matrix.name }})
     timeout-minutes: 40
 
@@ -58,7 +58,7 @@ jobs:
       - name: Select Xcode
         uses: maxim-lobanov/setup-xcode@v1
         with:
-          xcode-version: '26.6'
+          xcode-version: '27.2'
 
       - name: Enable Corepack
         run: corepack enable || npm install -g yarn@1.22.19

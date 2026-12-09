@@ -20,8 +20,7 @@ See [Capacitor Environment Setup](https://capacitorjs.com/docs/getting-started/e
 
 - Node.js 24+
 - JDK 21 (Android)
-- Xcode 26.6 with Command Line Tools (`xcode-select --install`) — the version this repo is verified and built
-  with in CI; Capacitor 9 states Xcode 27+ as its minimum
+- Xcode 27+ with Command Line Tools (`xcode-select --install`) — Capacitor 9 minimum; CI builds with Xcode 27.2
 - Swift Package Manager (iOS dependencies; no CocoaPods). `cap sync` rewrites the root `Package.swift`; never commit
   it — see "Capacitor dependency (iOS)" in the [root AGENTS.md](../../AGENTS.md#capacitor-dependency-ios)
 - Yarn (not npm)

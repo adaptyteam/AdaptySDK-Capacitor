@@ -200,7 +200,7 @@ jobs:
       run: yarn verify:android
 
   build-ios:
-    runs-on: macos-26
+    runs-on: xcode-27
     name: iOS Build
     needs: validate-pr
 
@@ -216,7 +216,7 @@ jobs:
     - name: Select Xcode
       uses: maxim-lobanov/setup-xcode@v1
       with:
-        xcode-version: '26.6'
+        xcode-version: '27.2'
 
     # Runs before the SPM cache steps: independent of cache state and fails in seconds.
     # The build below uses -disableAutomaticPackageResolution, so a stale lock is fatal —

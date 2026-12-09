@@ -1,0 +1,4 @@
+self-hosted-runner:
+  # Custom runner label for the Xcode 27 macOS runners
+  labels:
+    - xcode-27
