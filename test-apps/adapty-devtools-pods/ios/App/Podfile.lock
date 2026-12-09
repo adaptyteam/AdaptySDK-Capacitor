@@ -3,7 +3,7 @@ PODS:
     - AdaptyCodable (= 4.6.1)
     - AdaptyLogger (= 4.6.1)
     - AdaptyUIBuilder (= 4.6.1)
-  - AdaptyCapacitor (4.6.0):
+  - AdaptyCapacitor (4.7.0):
     - Adapty (= 4.6.1)
     - AdaptyPlugin (= 4.6.1)
     - AdaptyUI (= 4.6.1)
@@ -85,7 +85,7 @@ EXTERNAL SOURCES:
 
 SPEC CHECKSUMS:
   Adapty: b8ac24580d1ea2ad3a7d07a6a60f5616254865d8
-  AdaptyCapacitor: 2770a167ef38771ee63122008f0ec658b7c6c959
+  AdaptyCapacitor: 8c6414ad1ebd336392568705c26585b73bae678a
   AdaptyCodable: d036379211c4854a1d3b0e3653ab3b245184c4b5
   AdaptyCSimdjson: d631dabed10ec3c5a5ba36c50a593fcc19a93a1e
   AdaptyLogger: ce2fbcefa92f5db17e7cd24a759017004d516c91

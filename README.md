@@ -114,7 +114,7 @@ Adapty SDK for Capacitor is fully supported on **iOS** and **Android** platforms
 
 | Capacitor version | `@adapty/capacitor` version |
 | --- |-----------------------------|
-| 9.x | 4.6.1 and newer |
+| 9.x | 4.7.0 and newer |
 | 8.x | 3.16.0 – 4.6.0 |
 | 7.x | 3.15.x and older |
 | 6.x and older | Not supported |
