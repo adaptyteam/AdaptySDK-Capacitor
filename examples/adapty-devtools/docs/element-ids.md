@@ -105,6 +105,7 @@ document.querySelector('[data-vendor-product-id="my.product"]').id; // flow-prod
 | --- | --- | --- |
 | `identify-customer-user-id-input` | `elementIds.identify.customerUserIdInput` | src/screens/app/App.tsx |
 | `identify-obfuscated-account-id-input` | `elementIds.identify.obfuscatedAccountIdInput` | src/screens/app/App.tsx |
+| `identify-app-account-token-input` | `elementIds.identify.appAccountTokenInput` | src/screens/app/App.tsx |
 | `identify-submit-btn` | `elementIds.identify.submitBtn` | src/screens/app/App.tsx |
 
 ## integration
