@@ -50,6 +50,9 @@ import { buyPromotedProduct, subscribeToPromotedPurchase } from '../../services/
 import { PromotedPurchaseSection } from './sections/PromotedPurchaseSection';
 import { StoreMessagesSection } from './sections/StoreMessagesSection';
 
+// Light check for iOS appAccountToken, which StoreKit expects to be a UUID
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 const App: React.FC = () => {
   // Get context state and actions
   const {
@@ -139,8 +142,9 @@ const App: React.FC = () => {
     setPurchaseParamsState((prev) => ({ ...prev, ...patch }));
   const [attributionPayloadKind, setAttributionPayloadKind] = useState<AttributionPayloadKind>('valid');
   const [omitAssetId, setOmitAssetId] = useState('none');
-  // Android identify param; empty = not sent
+  // Identify and activate params; empty = not sent
   const [obfuscatedAccountId, setObfuscatedAccountId] = useState('');
+  const [appAccountToken, setAppAccountToken] = useState('');
 
   const [appMessageJson, setAppMessageJson] = useState(DEFAULT_APP_MESSAGE_JSON);
   const [appMessageOnAppear, setAppMessageOnAppear] = useState(false);
@@ -200,19 +204,26 @@ const App: React.FC = () => {
 
   const testActivate = async () => {
     try {
-      setResult(`Activating Adapty${observerMode ? ' (observer mode)' : ''}...`);
       const trimmedCustomerUserId = customerUserId.trim();
+      const trimmedObfuscatedAccountId = obfuscatedAccountId.trim();
+      const trimmedAppAccountToken = appAccountToken.trim();
+      if (trimmedAppAccountToken && !UUID_REGEX.test(trimmedAppAccountToken)) {
+        setResult(`Activation Error: appAccountToken is not a UUID: ${trimmedAppAccountToken}`);
+        return;
+      }
+      setResult(`Activating Adapty${observerMode ? ' (observer mode)' : ''}...`);
 
-      await adapty.activate({
-        apiKey: getApiKey(),
-        params: buildActivateParams({
-          observerMode,
-          adaptyAttributionEnabled,
-          storeMessagesHandling,
-          ignoreActivationOnFastRefresh: import.meta.env.DEV,
-          customerUserId: trimmedCustomerUserId,
-        }),
+      const params = buildActivateParams({
+        observerMode,
+        adaptyAttributionEnabled,
+        storeMessagesHandling,
+        ignoreActivationOnFastRefresh: import.meta.env.DEV,
+        customerUserId: trimmedCustomerUserId,
+        obfuscatedAccountId: trimmedObfuscatedAccountId,
+        appAccountToken: trimmedAppAccountToken,
       });
+      log('info', 'Activating', 'activate', false, { params });
+      await adapty.activate({ apiKey: getApiKey(), params });
       const customerIdMessage = trimmedCustomerUserId ? ` customer user id: ${trimmedCustomerUserId}` : '';
       setResult(`Adapty activated successfully!${customerIdMessage}`);
       setIsActivated(true);
@@ -739,7 +750,17 @@ const App: React.FC = () => {
             type="text"
             value={obfuscatedAccountId}
             onChange={(e) => setObfuscatedAccountId(e.target.value)}
-            placeholder="Android obfuscatedAccountId (identify; empty = not sent)"
+            placeholder="Android obfuscatedAccountId (identify + activate; empty = not sent)"
+            className={styles.Input}
+          />
+        </div>
+        <div className={styles.InputGroup}>
+          <input
+            id={elementIds.identify.appAccountTokenInput}
+            type="text"
+            value={appAccountToken}
+            onChange={(e) => setAppAccountToken(e.target.value)}
+            placeholder="iOS appAccountToken UUID (identify + activate; empty = not sent)"
             className={styles.Input}
           />
         </div>
@@ -973,9 +994,18 @@ const App: React.FC = () => {
 
     try {
       const obfuscated = obfuscatedAccountId.trim();
-      const params: IdentifyParamsInput | undefined = obfuscated
-        ? { android: { obfuscatedAccountId: obfuscated } }
-        : undefined;
+      const token = appAccountToken.trim();
+      if (token && !UUID_REGEX.test(token)) {
+        setResult(`Error: appAccountToken is not a UUID: ${token}`);
+        return;
+      }
+      const params: IdentifyParamsInput | undefined =
+        obfuscated || token
+          ? {
+              ...(obfuscated ? { android: { obfuscatedAccountId: obfuscated } } : {}),
+              ...(token ? { ios: { appAccountToken: token } } : {}),
+            }
+          : undefined;
       log('info', 'Identifying user', 'identify', false, { customerUserId, params: params ?? 'none' });
       if (isActivated) {
         await adapty.identify({ customerUserId: customerUserId.trim(), ...(params ? { params } : {}) });

@@ -12,6 +12,8 @@ module.exports = {
     '/test-apps',
     '/.worktrees/',
     '<rootDir>/\\.claude/',
+    // SwiftPM checkouts (the Capacitor monorepo ships its own specs)
+    '<rootDir>/\\.build/',
   ],
   maxWorkers: 1,
   transform: {

@@ -26,7 +26,7 @@ Verify required tools are installed:
 node --version && yarn --version && xcodebuild -version 2>/dev/null | head -1 && java -version 2>&1 | head -1
 ```
 
-Requirements: Node.js 22+, Xcode 26+, JDK 21 (for Android).
+Requirements: Node.js 24+, Xcode 27+, JDK 21 (for Android).
 
 If something is missing, inform user and stop.
 

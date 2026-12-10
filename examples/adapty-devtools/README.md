@@ -5,7 +5,7 @@ and comes with a very minimal shell for building an app.
 
 ## Requirements
 
-- Node 22
+- Node 24
 - JDK 21
 
 

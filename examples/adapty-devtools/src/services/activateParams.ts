@@ -18,6 +18,10 @@ export interface DevtoolsActivateOptions {
   ignoreActivationOnFastRefresh?: boolean;
   /** Sent only when non-empty. */
   customerUserId?: string;
+  /** Android `android.obfuscatedAccountId`; sent only when non-empty. */
+  obfuscatedAccountId?: string;
+  /** iOS `ios.appAccountToken` (UUID); sent only when non-empty. */
+  appAccountToken?: string;
 }
 
 export function buildActivateParams({
@@ -26,6 +30,8 @@ export function buildActivateParams({
   storeMessagesHandling = 'auto',
   ignoreActivationOnFastRefresh = false,
   customerUserId = '',
+  obfuscatedAccountId = '',
+  appAccountToken = '',
 }: DevtoolsActivateOptions = {}): ActivateParamsInput {
   return {
     // serverCluster: 'cn',
@@ -40,16 +46,16 @@ export function buildActivateParams({
     // here and rebuild. They live inside the returned object literal on purpose,
     // so that uncommenting stays valid TypeScript.
     // __debugDeferActivation: true,
-    // android: {
-    //   adIdCollectionDisabled: true,
-    //   pendingPrepaidPlansEnabled: false,
-    //   localAccessLevelAllowed: false,
-    //   obfuscatedAccountId: 'testObfAccId',
-    // },
-    // ios: {
-    //   idfaCollectionDisabled: true,
-    //   appAccountToken: '550e8400-e29b-41d4-a716-446655440000',
-    //   clearDataOnBackup: true,
-    // },
+    android: {
+      ...(obfuscatedAccountId ? { obfuscatedAccountId } : {}),
+      // adIdCollectionDisabled: true,
+      // pendingPrepaidPlansEnabled: false,
+      // localAccessLevelAllowed: false,
+    },
+    ios: {
+      ...(appAccountToken ? { appAccountToken } : {}),
+      // idfaCollectionDisabled: true,
+      // clearDataOnBackup: true,
+    },
   };
 }

@@ -18,10 +18,11 @@ each app's own root. `yarn wvd` honours `WVD_APP_ROOT` for the same reason.
 
 See [Capacitor Environment Setup](https://capacitorjs.com/docs/getting-started/environment-setup) for full details.
 
-- Node.js 22+
+- Node.js 24+
 - JDK 21 (Android)
-- Xcode 26+ with Command Line Tools (`xcode-select --install`)
-- Swift Package Manager (iOS dependencies; no CocoaPods)
+- Xcode 27+ with Command Line Tools (`xcode-select --install`) — Capacitor 9 minimum; CI builds with Xcode 27.2
+- Swift Package Manager (iOS dependencies; no CocoaPods). `cap sync` rewrites the root `Package.swift`; never commit
+  it — see "Capacitor dependency (iOS)" in the [root AGENTS.md](../../AGENTS.md#capacitor-dependency-ios)
 - Yarn (not npm)
 - Ruby 2.7+ (for link-assets script)
 
@@ -36,8 +37,8 @@ yarn tsc                    # TypeScript check (no emit)
 # Mobile development
 yarn ios                    # Build and run on iOS simulator
 yarn android                # Build and run on Android emulator
-yarn dev:ios                # Live reload on iOS
-yarn dev:android            # Live reload on Android
+yarn dev:ios                # Live reload on iOS (`--url` to the Vite dev server)
+yarn dev:android            # Live reload on Android (`--url` to the Vite dev server)
 
 # Capacitor sync
 yarn update-cap-config      # Copy and sync Capacitor config
@@ -150,9 +151,10 @@ URL; release shows the host), the test-fake comments, the Android `store_map` cl
 - **iOS:** `ios/App/App/CustomElements/DevtoolsCustomElements.swift`, `DevtoolsCustomElements.register()` in
   `AppDelegate`. Imports `AdaptyUI` / `AdaptyUIBuilder` transitively via `CapApp-SPM`; never edit its `Package.swift`.
 - **Android:** `android/app/src/main/java/com/example/plugin/customelements/` (+ unit test under `src/test`),
-  registered in `DevtoolsApplication.onCreate` (manifest `android:name`). Kotlin 2.2.20 + Compose compiler plugin
-  in the root buildscript, Compose BOM 2025.04.01. `io.adapty:android-ui` is versionless: the version comes from the
-  plugin's `api platform('io.adapty:adapty-bom:…')`.
+  registered in `DevtoolsApplication.onCreate` (manifest `android:name`). AGP 9 built-in Kotlin (no `kotlin-android`
+  plugin); KGP 2.2.20 and the Compose compiler plugin pinned in the root buildscript, Compose BOM 2025.04.01.
+  `io.adapty:android-ui` is versionless: the version comes from the plugin's
+  `api platform('io.adapty:adapty-bom:…')`.
 - **PODS** (`test-apps/adapty-devtools-pods`) references the same Swift file by relative path, calls `register()` in
   its `AppDelegate` and links with `-Xlinker -ignore_auto_link_library -Xlinker SwiftUICore` (else dyld crash
   below iOS 18: ld treats the product name `App` as an allowed client of SwiftUICore and links it directly; DEV

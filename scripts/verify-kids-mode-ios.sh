@@ -110,11 +110,11 @@ prepare_pods_app() {
   "name": "adapty-kids-mode-pods-app",
   "private": true,
   "dependencies": {
-    "@capacitor/core": "^8.0.0",
-    "@capacitor/ios": "^8.0.0"
+    "@capacitor/core": "^9.0.0",
+    "@capacitor/ios": "^9.0.0"
   },
   "devDependencies": {
-    "@capacitor/cli": "^8.0.0"
+    "@capacitor/cli": "^9.0.0"
   }
 }
 JSON
