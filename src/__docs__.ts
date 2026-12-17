@@ -73,6 +73,8 @@ export {
   AdaptyInstallationStatus,
   AdaptyInstallationDetails,
   AdaptyStoreMessageType,
+  AdaptyRefundSaverSettings,
+  AdaptyVirtualCurrencyBalance,
   AdaptySubscriptionPricingTerms,
   AdaptySubscriptionCommitmentInfo,
   AdaptyProfileSubscriptionCommitmentInfo,
