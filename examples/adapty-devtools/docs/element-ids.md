@@ -61,6 +61,7 @@ document.querySelector('[data-vendor-product-id="my.product"]').id; // flow-prod
 | `flow-view-load-timeout-input` | `elementIds.flow.viewLoadTimeoutInput` | src/screens/app/sections/FlowSection.tsx |
 | `flow-custom-tags-textarea` | `elementIds.flow.customTagsTextarea` | src/screens/app/sections/FlowSection.tsx |
 | `flow-omit-asset-select` | `elementIds.flow.omitAssetSelect` | src/screens/app/sections/FlowSection.tsx |
+| `flow-start-payload-input` | `elementIds.flow.startPayloadInput` | src/screens/app/sections/FlowSection.tsx |
 | `flow-app-message-textarea` | `elementIds.flow.appMessageTextarea` | src/screens/app/sections/FlowSection.tsx |
 | `flow-send-app-message-btn` | `elementIds.flow.sendAppMessageBtn` | src/screens/app/sections/FlowSection.tsx |
 | `flow-app-message-on-appear-toggle` | `elementIds.flow.appMessageOnAppearToggle` | src/screens/app/sections/FlowSection.tsx |
@@ -201,6 +202,7 @@ document.querySelector('[data-vendor-product-id="my.product"]').id; // flow-prod
 | `profile-expires-at-value` | `elementIds.profile.expiresAtValue` | src/screens/app/sections/ProfileSection.tsx |
 | `profile-will-renew-value` | `elementIds.profile.willRenewValue` | src/screens/app/sections/ProfileSection.tsx |
 | `profile-status-value` | `elementIds.profile.statusValue` | src/screens/app/sections/ProfileSection.tsx |
+| `profile-virtual-currencies-value` | `elementIds.profile.virtualCurrenciesValue` | src/screens/app/sections/ProfileSection.tsx |
 
 ## profileForm
 
@@ -246,6 +248,8 @@ document.querySelector('[data-vendor-product-id="my.product"]').id; // flow-prod
 | `refund-consent-toggle` | `elementIds.refund.consentToggle` | src/screens/app/sections/RefundSection.tsx |
 | `refund-consent-value` | `elementIds.refund.consentValue` | src/screens/app/sections/RefundSection.tsx |
 | `refund-update-consent-btn` | `elementIds.refund.updateConsentBtn` | src/screens/app/sections/RefundSection.tsx |
+| `refund-get-server-settings-btn` | `elementIds.refund.getServerSettingsBtn` | src/screens/app/sections/RefundSection.tsx |
+| `refund-server-settings-value` | `elementIds.refund.serverSettingsValue` | src/screens/app/sections/RefundSection.tsx |
 
 ## reportTransaction
 

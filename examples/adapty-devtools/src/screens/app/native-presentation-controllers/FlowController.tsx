@@ -21,6 +21,7 @@ import {
 import { buildLocalizationParams, describeLocalization, FlowLocalizationConfig } from './flowLocalization.ts';
 import { buildProductPurchaseParams, PurchaseParamsConfig } from '../../../services/purchaseParams.ts';
 import { buildCustomAssets } from './customAssets.ts';
+import { parseStartPayloadJson } from './startPayload.ts';
 
 // Custom action id reserved for diagnostics of edited bundle scripts: never answered.
 const DIAG_CUSTOM_ACTION_ID = 'diag';
@@ -45,6 +46,8 @@ type Props = {
   appMessageOnAppear: boolean;
   appMessageOnCustomAction: boolean;
   appMessageBeforePresent: boolean;
+  // createFlowView startPayload JSON; empty = omitted
+  startPayloadJson: string;
   setFlowView: (view: FlowViewController | null) => void;
   setResult: (value: string) => void;
   log: (
@@ -69,6 +72,7 @@ export const FlowController = forwardRef<FlowControllerRef, Props>(function Flow
     appMessageOnAppear,
     appMessageOnCustomAction,
     appMessageBeforePresent,
+    startPayloadJson,
     setFlowView,
     setResult,
     log,
@@ -115,6 +119,14 @@ export const FlowController = forwardRef<FlowControllerRef, Props>(function Flow
       return;
     }
 
+    const startPayloadResult = parseStartPayloadJson(startPayloadJson);
+    if ('error' in startPayloadResult) {
+      log('warn', 'Start payload: invalid JSON', 'presentFlow', false, { error: startPayloadResult.error });
+      setResult(`❌ Start payload: ${startPayloadResult.error}`);
+      return;
+    }
+    const startPayload = startPayloadResult.payload;
+
     try {
       setResult('Creating flow view...');
 
@@ -146,6 +158,7 @@ export const FlowController = forwardRef<FlowControllerRef, Props>(function Flow
           log('info', message, 'flow.customLocalizationResolver', false, params),
         ),
         ...(loadTimeout.trim() && Number.isFinite(loadTimeoutMs) ? { loadTimeoutMs } : {}),
+        ...(startPayload ? { startPayload } : {}),
       });
       setFlowView(view);
 
@@ -153,6 +166,7 @@ export const FlowController = forwardRef<FlowControllerRef, Props>(function Flow
       log('info', 'Flow view created', 'presentFlow', false, {
         localization: describeLocalization(localization),
         locale: view.locale,
+        ...(startPayload ? { startPayload } : {}),
       });
 
       const eventHandlers: Partial<FlowEventHandlers> = {
@@ -351,6 +365,7 @@ export const FlowController = forwardRef<FlowControllerRef, Props>(function Flow
     omitAssetId,
     appMessageJson,
     appMessageBeforePresent,
+    startPayloadJson,
   ]);
 
   return null;

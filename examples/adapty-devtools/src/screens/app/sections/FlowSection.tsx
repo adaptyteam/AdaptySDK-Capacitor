@@ -5,6 +5,7 @@ import { elementIds } from '../../../elementIds';
 import { describeFlowUiSchema } from './describeUiSchema';
 import { PurchaseParamsControls } from './PurchaseParamsControls';
 import { omitAssetOptions } from '../native-presentation-controllers/customAssets';
+import { START_PAYLOAD_PLACEHOLDER } from '../native-presentation-controllers/startPayload';
 import type { PurchaseParamsConfig } from '../../../services/purchaseParams';
 import {
   customResolverLog,
@@ -46,6 +47,9 @@ type Props = {
   setAppMessageOnCustomAction: (v: boolean) => void;
   setAppMessageBeforePresent: (v: boolean) => void;
   sendAppMessage: () => Promise<void>;
+  // createFlowView startPayload JSON; empty = omitted
+  startPayloadJson: string;
+  setStartPayloadJson: (v: string) => void;
   setPlacementId: (v: string) => void;
   setFlowLocalization: (patch: Partial<FlowLocalizationConfig>) => void;
   setFlowViewLoadTimeout: (v: string) => void;
@@ -99,6 +103,8 @@ export const FlowSection: React.FC<Props> = ({
   setAppMessageOnCustomAction,
   setAppMessageBeforePresent,
   sendAppMessage,
+  startPayloadJson,
+  setStartPayloadJson,
   setPlacementId,
   setFlowLocalization,
   setFlowViewLoadTimeout,
@@ -329,6 +335,18 @@ export const FlowSection: React.FC<Props> = ({
           value={customTagsJson}
           onChange={(e) => setCustomTagsJson(e.target.value)}
           placeholder="Custom tags (JSON)"
+          className={styles.Input}
+          rows={2}
+          disabled={!isActivated}
+        />
+      </div>
+
+      <div className={styles.InputGroup}>
+        <textarea
+          id={elementIds.flow.startPayloadInput}
+          value={startPayloadJson}
+          onChange={(e) => setStartPayloadJson(e.target.value)}
+          placeholder={START_PAYLOAD_PLACEHOLDER}
           className={styles.Input}
           rows={2}
           disabled={!isActivated}

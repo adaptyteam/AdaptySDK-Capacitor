@@ -9,7 +9,7 @@ export type AppMessageSendResult = { ok: true } | { ok: false; error: string };
 
 // JSON.parse turns overflowing numbers (1e400) into Infinity, which is sent as null.
 // Iterative, no spread: deep or wide JSON must not overflow the stack here
-const hasNonFinite = (root: unknown): boolean => {
+export const hasNonFinite = (root: unknown): boolean => {
   const stack: unknown[] = [root];
   while (stack.length) {
     const value = stack.pop();
