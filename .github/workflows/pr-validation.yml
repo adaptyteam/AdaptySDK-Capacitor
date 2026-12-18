@@ -68,19 +68,6 @@ jobs:
       with:
         node-version: '24'
 
-    - name: Enable Corepack
-      run: |
-        corepack enable || {
-          echo "Corepack not available, falling back to npm install"
-          npm install -g yarn@1.22.19
-        }
-
-    - name: Prepare Yarn
-      run: |
-        if command -v corepack > /dev/null 2>&1; then
-          corepack prepare yarn@1.22.19 --activate
-        fi
-
     - name: Restore node_modules cache
       uses: actions/cache/restore@v4
       with:
@@ -170,19 +157,6 @@ jobs:
       uses: actions/setup-node@v6
       with:
         node-version: '24'
-
-    - name: Enable Corepack
-      run: |
-        corepack enable || {
-          echo "Corepack not available, falling back to npm install"
-          npm install -g yarn@1.22.19
-        }
-
-    - name: Prepare Yarn
-      run: |
-        if command -v corepack > /dev/null 2>&1; then
-          corepack prepare yarn@1.22.19 --activate
-        fi
 
     - name: Restore node_modules cache
       uses: actions/cache/restore@v4
