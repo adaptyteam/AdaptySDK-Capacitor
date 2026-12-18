@@ -385,8 +385,7 @@ export class FlowViewController {
    * becomes the event id.
    *
    * Send the first message from `onAppeared`: that is when the flow script is running.
-   * A message sent before the script runs may be dropped with a native warning; on Android
-   * that includes right after `present()` resolves.
+   * A message sent before the script runs may be dropped with a native warning.
    *
    * Resolving means the native layer accepted the message, not that the script received it.
    *

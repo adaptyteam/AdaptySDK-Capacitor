@@ -28,6 +28,8 @@ export type {
   AdaptyInstallationStatus,
   AdaptyInstallationDetails,
   AdaptyStoreMessageType,
+  AdaptyRefundSaverSettings,
+  AdaptyVirtualCurrencyBalance,
   AdaptySubscriptionPricingTerms,
   AdaptySubscriptionCommitmentInfo,
   AdaptyProfileSubscriptionCommitmentInfo,

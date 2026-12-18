@@ -10,6 +10,7 @@ import {
   ACTIVATE_RESPONSE_SUCCESS,
   GET_FLOW_RESPONSE,
   ADAPTY_UI_CREATE_FLOW_VIEW_RESPONSE,
+  ADAPTY_UI_CREATE_FLOW_VIEW_REQUEST_WITH_START_PAYLOAD,
   ADAPTY_UI_CREATE_FLOW_VIEW_RESPONSE_WITH_LOCALE,
   ADAPTY_UI_PRESENT_FLOW_VIEW_RESPONSE,
   ADAPTY_UI_DISMISS_FLOW_VIEW_RESPONSE,
@@ -202,6 +203,66 @@ describe('FlowViewController Methods (Bridge Integration)', () => {
       } finally {
         register.mockRestore();
       }
+    });
+
+    describe('startPayload', () => {
+      it('encodes startPayload as start_payload', async () => {
+        await createFlowView(flow, { preferredLocales: [], startPayload: { userName: 'Ann' } });
+
+        const request = extractNativeRequest<CreateFlowViewRequest>({ nativeModule: nativeMock });
+
+        expect(request.start_payload).toStrictEqual(
+          ADAPTY_UI_CREATE_FLOW_VIEW_REQUEST_WITH_START_PAYLOAD.start_payload,
+        );
+      });
+
+      it('omits start_payload when startPayload is not passed', async () => {
+        await createFlowView(flow, { preferredLocales: [] });
+
+        const request = extractNativeRequest<CreateFlowViewRequest>({ nativeModule: nativeMock });
+
+        expect(request).not.toHaveProperty('start_payload');
+      });
+
+      it.each([
+        ['null', null],
+        ['an array', []],
+        ['a string', 'x'],
+      ])('rejects %s with encodingFailed before creating the view', async (_label, startPayload) => {
+        const error = await createFlowView(flow, {
+          preferredLocales: [],
+          startPayload: startPayload as never,
+        }).catch((e: unknown) => e);
+
+        expect(error).toBeInstanceOf(AdaptyError);
+        expect(error).toMatchObject({ adaptyCode: 2009 });
+        expect(nativeMock.handleMethodCall).not.toHaveBeenCalled();
+      });
+
+      it('unregisters a custom resolver when startPayload is invalid', async () => {
+        const register = jest.spyOn(flowLocalizationRegistry, 'register');
+        const unregister = jest.spyOn(flowLocalizationRegistry, 'unregister');
+        try {
+          const error = await createFlowView(flow, {
+            preferredLocales: [],
+            localizationStrategy: { customResolver: () => 'en' },
+            startPayload: [] as never,
+          }).catch((e: unknown) => e);
+
+          expect(error).toMatchObject({ adaptyCode: 2009 });
+          expect(register).toHaveBeenCalledTimes(1);
+          const resolverId = register.mock.results[0]!.value as string;
+          expect(unregister).toHaveBeenCalledWith(resolverId);
+          expect(flowLocalizationRegistry.has(resolverId)).toBe(false);
+          const createCalls = nativeMock.handleMethodCall.mock.calls.filter(
+            ([options]) => options.methodName === 'adapty_ui_create_flow_view',
+          );
+          expect(createCalls).toHaveLength(0);
+        } finally {
+          register.mockRestore();
+          unregister.mockRestore();
+        }
+      });
     });
 
     it('ignores a removed locale param', async () => {

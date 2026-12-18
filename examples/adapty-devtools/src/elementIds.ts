@@ -62,6 +62,7 @@ export const elementIds = {
     expiresAtValue: 'profile-expires-at-value',
     willRenewValue: 'profile-will-renew-value',
     statusValue: 'profile-status-value',
+    virtualCurrenciesValue: 'profile-virtual-currencies-value',
   },
   flow: {
     placementInput: 'flow-placement-input',
@@ -80,6 +81,7 @@ export const elementIds = {
     viewLoadTimeoutInput: 'flow-view-load-timeout-input',
     customTagsTextarea: 'flow-custom-tags-textarea',
     omitAssetSelect: 'flow-omit-asset-select',
+    startPayloadInput: 'flow-start-payload-input',
     appMessageTextarea: 'flow-app-message-textarea',
     sendAppMessageBtn: 'flow-send-app-message-btn',
     appMessageOnAppearToggle: 'flow-app-message-on-appear-toggle',
@@ -182,6 +184,8 @@ export const elementIds = {
     consentToggle: 'refund-consent-toggle',
     consentValue: 'refund-consent-value',
     updateConsentBtn: 'refund-update-consent-btn',
+    getServerSettingsBtn: 'refund-get-server-settings-btn',
+    serverSettingsValue: 'refund-server-settings-value',
   },
   otherActions: {
     restorePurchasesBtn: 'other-restore-purchases-btn',

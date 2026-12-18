@@ -1,5 +1,6 @@
 import React from 'react';
 import { Capacitor } from '@capacitor/core';
+import type { AdaptyRefundSaverSettings } from '@adapty/capacitor';
 import styles from '../App.module.css';
 import { InfoBox, InfoRow } from '../components/InfoBox';
 import { elementIds } from '../../../elementIds';
@@ -14,6 +15,9 @@ type Props = {
   setCollectingRefundDataConsent: (v: boolean) => void;
   updateRefundPreference: () => Promise<void>;
   updateRefundDataConsent: () => Promise<void>;
+  // undefined = not requested yet, null = the SDK resolved null (Android)
+  serverRefundSettings: AdaptyRefundSaverSettings | null | undefined;
+  getServerRefundSettings: () => Promise<void>;
 };
 
 export const RefundSection: React.FC<Props> = ({
@@ -26,6 +30,8 @@ export const RefundSection: React.FC<Props> = ({
   setCollectingRefundDataConsent,
   updateRefundPreference,
   updateRefundDataConsent,
+  serverRefundSettings,
+  getServerRefundSettings,
 }) => {
   const platform = Capacitor.getPlatform();
   const isIOS = platform === 'ios';
@@ -89,6 +95,24 @@ export const RefundSection: React.FC<Props> = ({
           </button>
         </div>
       )}
+
+      {/* Shown on every platform: on Android the call resolves null without native */}
+      <div className={styles.RefundItem}>
+        <button
+          id={elementIds.refund.getServerSettingsBtn}
+          onClick={getServerRefundSettings}
+          disabled={!isActivated}
+          className={`${styles.Button} ${styles.ButtonSecondary} ${styles.RefundButton}`}
+        >
+          Get server refund saver settings
+        </button>
+        <InfoBox>
+          <InfoRow id={elementIds.refund.serverSettingsValue}>
+            <strong>Server settings:</strong>{' '}
+            {serverRefundSettings === undefined ? '—' : JSON.stringify(serverRefundSettings)}
+          </InfoRow>
+        </InfoBox>
+      </div>
     </div>
   );
 };

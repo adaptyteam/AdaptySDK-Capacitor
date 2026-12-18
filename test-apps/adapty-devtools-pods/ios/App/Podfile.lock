@@ -1,29 +1,29 @@
 PODS:
-  - Adapty (4.6.1):
-    - AdaptyCodable (= 4.6.1)
-    - AdaptyLogger (= 4.6.1)
-    - AdaptyUIBuilder (= 4.6.1)
-  - AdaptyCapacitor (4.7.0):
-    - Adapty (= 4.6.1)
-    - AdaptyPlugin (= 4.6.1)
-    - AdaptyUI (= 4.6.1)
+  - Adapty (4.8.0):
+    - AdaptyCodable (= 4.8.0)
+    - AdaptyLogger (= 4.8.0)
+    - AdaptyUIBuilder (= 4.8.0)
+  - AdaptyCapacitor (4.8.0):
+    - Adapty (= 4.8.0)
+    - AdaptyPlugin (= 4.8.0)
+    - AdaptyUI (= 4.8.0)
     - Capacitor
-  - AdaptyCodable (4.6.1):
-    - AdaptyCSimdjson (= 4.6.1)
-  - AdaptyCSimdjson (4.6.1)
-  - AdaptyLogger (4.6.1)
-  - AdaptyPlugin (4.6.1):
-    - Adapty (= 4.6.1)
-    - AdaptyLogger (= 4.6.1)
-    - AdaptyUI (= 4.6.1)
-    - AdaptyUIBuilder (= 4.6.1)
-  - AdaptyUI (4.6.1):
-    - Adapty (= 4.6.1)
-    - AdaptyLogger (= 4.6.1)
-    - AdaptyUIBuilder (= 4.6.1)
-  - AdaptyUIBuilder (4.6.1):
-    - AdaptyCodable (= 4.6.1)
-    - AdaptyLogger (= 4.6.1)
+  - AdaptyCodable (4.8.0):
+    - AdaptyCSimdjson (= 4.8.0)
+  - AdaptyCSimdjson (4.8.0)
+  - AdaptyLogger (4.8.0)
+  - AdaptyPlugin (4.8.0):
+    - Adapty (= 4.8.0)
+    - AdaptyLogger (= 4.8.0)
+    - AdaptyUI (= 4.8.0)
+    - AdaptyUIBuilder (= 4.8.0)
+  - AdaptyUI (4.8.0):
+    - Adapty (= 4.8.0)
+    - AdaptyLogger (= 4.8.0)
+    - AdaptyUIBuilder (= 4.8.0)
+  - AdaptyUIBuilder (4.8.0):
+    - AdaptyCodable (= 4.8.0)
+    - AdaptyLogger (= 4.8.0)
   - Capacitor (9.1.1)
   - CapacitorApp (9.0.2):
     - Capacitor
@@ -84,14 +84,14 @@ EXTERNAL SOURCES:
     :path: "../../node_modules/@capacitor/toast"
 
 SPEC CHECKSUMS:
-  Adapty: b8ac24580d1ea2ad3a7d07a6a60f5616254865d8
-  AdaptyCapacitor: 8c6414ad1ebd336392568705c26585b73bae678a
-  AdaptyCodable: d036379211c4854a1d3b0e3653ab3b245184c4b5
-  AdaptyCSimdjson: d631dabed10ec3c5a5ba36c50a593fcc19a93a1e
-  AdaptyLogger: ce2fbcefa92f5db17e7cd24a759017004d516c91
-  AdaptyPlugin: 8d3f754246deba7c0e5fe982efcc2e5756df66de
-  AdaptyUI: 747012414a43c828086ec2cabab3a7ca603d20f1
-  AdaptyUIBuilder: dc224454efa61f37209a1ea37d49134a7d0c1e3d
+  Adapty: 2e3331ee36386440b06377c4bcf4a47e067c6ff2
+  AdaptyCapacitor: 571a3c7a5a1fdd56fc4275396551a6c6a3641da7
+  AdaptyCodable: e24995a44147a30ed7afb8492757192431dc42ca
+  AdaptyCSimdjson: b6c19d9fd760808f940d132b3a06649deca92911
+  AdaptyLogger: 9b75db2f77ebbdfb75a3ff5bb429d02dea34fa8c
+  AdaptyPlugin: 3b1ce0fe203f7e6665e1efb7bbedebeab2b73ebb
+  AdaptyUI: c568bffcef0704a062d455b5657d67a88b060ba8
+  AdaptyUIBuilder: 3a685d0c1eeed845e358f7c9b3a7f0cba0a1177f
   Capacitor: 34d1836085d41b5f632cdff7ce80609247686780
   CapacitorApp: 4b00545c6136b0e07fcee4ed6fb4181c43c441c4
   CapacitorClipboard: e7a8694b39bb9efdf26e701f245d017018360189

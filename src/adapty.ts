@@ -22,6 +22,7 @@ import type {
   RefundPreference,
   AdaptyInstallationStatus,
   AdaptyStoreMessageType,
+  AdaptyRefundSaverSettings,
 } from './types';
 import type { AdaptyPlugin, AddListenerFn, EventPayloadMap } from './types/adapty-plugin';
 import type { components } from './types/api';
@@ -1699,6 +1700,9 @@ export class Adapty implements AdaptyPlugin {
    * @remarks
    * iOS only. This method has no effect on Android.
    * Use this method to update whether the SDK should collect refund data for the user.
+   * The value is stored on the server at least 15 minutes after the call.
+   *
+   * @see {@link https://adapty.io/docs/refund-saver#obtain-user-consent | [DOC] Refund Saver: user consent}
    *
    * @param options - The options object
    * @param options.consent - Whether to collect refund data.
@@ -1744,6 +1748,9 @@ export class Adapty implements AdaptyPlugin {
    * @remarks
    * iOS only. This method has no effect on Android.
    * Use this method to set the user's preference for handling refunds.
+   * The value is stored on the server at least 15 minutes after the call.
+   *
+   * @see {@link https://adapty.io/docs/refund-saver#set-refund-behavior-for-a-specific-user-in-the-dashboard | [DOC] Refund Saver: refund behavior}
    *
    * @param options - The options object
    * @param options.refundPreference - The refund preference setting.
@@ -1781,6 +1788,48 @@ export class Adapty implements AdaptyPlugin {
     const args = filterUndefined(argsWithUndefined);
 
     await this.handleMethodCall(method, JSON.stringify(args), ctx, log);
+  }
+
+  /**
+   * Fetches the current user's Refund Saver settings as they are stored on the Adapty server.
+   *
+   * @remarks
+   * Values sent with `updateCollectingRefundDataConsent()` and `updateRefundPreference()`
+   * are stored on the server at least 15 minutes after they are sent, so recent updates
+   * are not reflected yet.
+   *
+   * Refund Saver is App Store only: on Android this resolves `null` without calling native.
+   *
+   * @returns A promise that resolves with the server settings, or `null` on Android.
+   * @throws {@link AdaptyError} If an error occurs on iOS.
+   *
+   * @example
+   * ```typescript
+   * import { adapty } from '@adapty/capacitor';
+   *
+   * const settings = await adapty.getServerRefundSaverSettings();
+   * if (settings) {
+   *   const consent =
+   *     settings.collectingRefundDataConsent ?? settings.appDefaultCollectingRefundDataConsent;
+   * }
+   * ```
+   */
+  async getServerRefundSaverSettings(): Promise<AdaptyRefundSaverSettings | null> {
+    if (Capacitor.getPlatform() === 'android') {
+      return null;
+    }
+
+    const method = 'get_server_refund_saver_settings';
+
+    const ctx = new LogContext();
+    const log = ctx.call({ methodName: method });
+    log.start(() => ({}));
+
+    const args: Req['GetServerRefundSaverSettings.Request'] = {
+      method,
+    };
+
+    return await this.handleMethodCall(method, JSON.stringify(args), ctx, log, 'AdaptyRefundSaverSettings');
   }
 
   /**
@@ -1873,23 +1922,23 @@ export class Adapty implements AdaptyPlugin {
    *
    * @param eventName - The name of the event to listen to.
    * @param listenerFunc - The function to call when the event occurs.
-   * @returns A listener handle that can be used to remove the listener.
+   * @returns A promise that resolves with a listener handle; call its `remove()` to unsubscribe.
    *
    * @example
    * Listen to profile updates
    * ```typescript
    * import { adapty } from '@adapty/capacitor';
    *
-   * const listener = adapty.addListener('onLatestProfileLoad', (profile) => {
+   * const listener = await adapty.addListener('onLatestProfileLoad', ({ profile }) => {
    *   console.log('Profile updated:', profile);
-   *   const isSubscribed = profile.accessLevels['YOUR_ACCESS_LEVEL']?.isActive;
+   *   const isSubscribed = profile.accessLevels?.['YOUR_ACCESS_LEVEL']?.isActive;
    *   if (isSubscribed) {
    *     console.log('User has premium access');
    *   }
    * });
    *
    * // Later, remove the listener
-   * listener.remove();
+   * await listener.remove();
    * ```
    */
   public addListener: AddListenerFn = <T extends keyof EventPayloadMap>(

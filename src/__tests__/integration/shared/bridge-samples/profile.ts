@@ -62,6 +62,21 @@ export const GET_PROFILE_RESPONSE_WITH_PREMIUM: components['requests']['GetProfi
 };
 
 /**
+ * GetProfile response with virtual currency balances
+ */
+export const GET_PROFILE_RESPONSE_WITH_VIRTUAL_CURRENCIES: components['requests']['GetProfile.Response'] = {
+  success: {
+    profile_id: 'profile_vc',
+    segment_hash: 'segment_abc',
+    is_test_user: false,
+    timestamp: 1704067200000,
+    virtual_currencies: {
+      coins: { available: 120 },
+    },
+  },
+};
+
+/**
  * GetProfile response with a Google Play subscription bought with an offer.
  * The profile is cross-platform, so it can arrive on either device OS.
  */
