@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   setup:
-    runs-on: ubuntu-slim
+    runs-on: ubuntu-24.04
     name: Setup
     outputs:
       cache-hit: ${{ steps.cache-node-modules.outputs.cache-hit }}
@@ -34,21 +34,6 @@ jobs:
         key: node-modules-${{ runner.os }}-${{ hashFiles('yarn.lock') }}
         restore-keys: |
           node-modules-${{ runner.os }}-
-
-    - name: Enable Corepack
-      if: steps.cache-node-modules.outputs.cache-hit != 'true'
-      run: |
-        corepack enable || {
-          echo "Corepack not available, falling back to npm install"
-          npm install -g yarn@1.22.19
-        }
-
-    - name: Prepare Yarn
-      if: steps.cache-node-modules.outputs.cache-hit != 'true'
-      run: |
-        if command -v corepack > /dev/null 2>&1; then
-          corepack prepare yarn@1.22.19 --activate
-        fi
 
     - name: Install dependencies
       if: steps.cache-node-modules.outputs.cache-hit != 'true'
