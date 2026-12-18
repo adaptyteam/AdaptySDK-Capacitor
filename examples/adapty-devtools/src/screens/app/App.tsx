@@ -10,6 +10,7 @@ import {
   ErrorCodeName,
   AdaptyError,
   type IdentifyParamsInput,
+  type AdaptyRefundSaverSettings,
 } from '@adapty/capacitor';
 import { getApiKey, getIosBundle, getAndroidApplicationId, createLog, parsePlacementIds } from '../../helpers';
 import { useAppContext } from '../../contexts/AppContext';
@@ -150,13 +151,23 @@ const App: React.FC = () => {
   const [appMessageOnAppear, setAppMessageOnAppear] = useState(false);
   const [appMessageOnCustomAction, setAppMessageOnCustomAction] = useState(false);
   const [appMessageBeforePresent, setAppMessageBeforePresent] = useState(false);
+  // empty = startPayload omitted
+  const [startPayloadJson, setStartPayloadJson] = useState('');
 
   const flowRef = useRef<FlowControllerRef>(null);
   const onboardingRef = useRef<OnboardingControllerRef>(null);
 
-  const refundPreferences = [RefundPreference.NoPreference, RefundPreference.Grant, RefundPreference.Decline];
+  const refundPreferences = [
+    RefundPreference.NoPreference,
+    RefundPreference.Grant,
+    RefundPreference.Decline,
+    RefundPreference.GrantProrated,
+  ];
 
-  const refundPreferenceLabels = ['No Preference', 'Grant', 'Decline'];
+  const refundPreferenceLabels = ['No Preference', 'Grant', 'Decline', 'Grant Prorated'];
+  const [serverRefundSettings, setServerRefundSettings] = useState<AdaptyRefundSaverSettings | null | undefined>(
+    undefined,
+  );
 
   const webPresentations = [WebPresentation.BrowserInApp, WebPresentation.BrowserOutApp] as const;
   const [webPaywallOpenInIdx, setWebPaywallOpenInIdx] = useState(0);
@@ -797,6 +808,8 @@ const App: React.FC = () => {
       setCollectingRefundDataConsent={setCollectingRefundDataConsent}
       updateRefundPreference={updateRefundPreference}
       updateRefundDataConsent={updateRefundDataConsent}
+      serverRefundSettings={serverRefundSettings}
+      getServerRefundSettings={getServerRefundSettings}
     />
   );
 
@@ -831,6 +844,8 @@ const App: React.FC = () => {
       setAppMessageOnCustomAction={setAppMessageOnCustomAction}
       setAppMessageBeforePresent={setAppMessageBeforePresent}
       sendAppMessage={sendAppMessage}
+      startPayloadJson={startPayloadJson}
+      setStartPayloadJson={setStartPayloadJson}
       setPlacementId={setPlacementId}
       setFlowLocalization={setFlowLocalization}
       setFlowViewLoadTimeout={setFlowViewLoadTimeout}
@@ -1174,6 +1189,23 @@ const App: React.FC = () => {
     }
   };
 
+  const getServerRefundSettings = async () => {
+    if (!isActivated) return;
+
+    try {
+      log('info', 'Getting server refund saver settings', 'getServerRefundSaverSettings');
+      const settings = await adapty.getServerRefundSaverSettings();
+      log('info', 'Server refund saver settings', 'getServerRefundSaverSettings', false, { settings });
+      setServerRefundSettings(settings);
+      setResult(`Server refund saver settings: ${JSON.stringify(settings)}`);
+    } catch (error) {
+      log('error', 'Error getting server refund saver settings', 'getServerRefundSaverSettings', false, {
+        error: String(error),
+      });
+      setResult(`Error getting server refund saver settings: ${error}`);
+    }
+  };
+
   const testSetFallback = async () => {
     if (!isActivated) return;
 
@@ -1282,6 +1314,7 @@ const App: React.FC = () => {
         appMessageOnAppear={appMessageOnAppear}
         appMessageOnCustomAction={appMessageOnCustomAction}
         appMessageBeforePresent={appMessageBeforePresent}
+        startPayloadJson={startPayloadJson}
         setFlowView={setFlowView}
         setResult={setResult}
         log={log}

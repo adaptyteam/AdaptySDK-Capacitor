@@ -17,6 +17,7 @@ import type {
   AdaptyInstallationStatus,
   AdaptyInstallationDetails,
   AdaptyStoreMessageType,
+  AdaptyRefundSaverSettings,
   WebPresentation,
 } from './index';
 import type {
@@ -197,13 +198,22 @@ export interface AdaptyPlugin {
 
   /**
    * Updates collecting refund data consent (iOS only).
+   * Stored on the server at least 15 minutes after the call.
    */
   updateCollectingRefundDataConsent(options: { consent: boolean }): Promise<void>;
 
   /**
    * Updates refund preference (iOS only).
+   * Stored on the server at least 15 minutes after the call.
    */
   updateRefundPreference(options: { refundPreference: RefundPreference }): Promise<void>;
+
+  /**
+   * Fetches the current user's Refund Saver settings as stored on the Adapty server.
+   * Resolves `null` on Android, where Refund Saver is not available.
+   * @platform ios
+   */
+  getServerRefundSaverSettings(): Promise<AdaptyRefundSaverSettings | null>;
 
   /**
    * Updates the user profile.

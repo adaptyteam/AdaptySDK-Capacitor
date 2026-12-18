@@ -16,6 +16,7 @@ import {
   GET_PROFILE_RESPONSE_WITH_CUSTOM_ATTRS,
   GET_PROFILE_RESPONSE_PLAY_STORE_OFFER,
   GET_PROFILE_RESPONSE_WITH_PREMIUM,
+  GET_PROFILE_RESPONSE_WITH_VIRTUAL_CURRENCIES,
   UPDATE_PROFILE_RESPONSE_SUCCESS,
   UPDATE_PROFILE_RESPONSE_ERROR,
 } from '../shared/bridge-samples';
@@ -154,6 +155,31 @@ describe('Adapty - Profile', () => {
       expect(accessLevel?.store).toBe('app_store');
       expect(accessLevel?.offerId).toBeUndefined();
       expect(accessLevel?.android?.offerId).toBeUndefined();
+    });
+  });
+
+  describe('Virtual currencies', () => {
+    async function getProfile(response: components['requests']['GetProfile.Response']) {
+      resetNativeModuleMock(nativeMock);
+      nativeMock = createNativeModuleMock({
+        activate: ACTIVATE_RESPONSE_SUCCESS,
+        get_profile: response,
+      });
+      adapty = new Adapty();
+      await adapty.activate({ apiKey: 'test_api_key' });
+      return adapty.getProfile();
+    }
+
+    it('should decode virtual_currencies balances', async () => {
+      const profile = await getProfile(GET_PROFILE_RESPONSE_WITH_VIRTUAL_CURRENCIES);
+
+      expect(profile.virtualCurrencies?.['coins']?.available).toBe(120);
+    });
+
+    it('should leave virtualCurrencies undefined when the profile has none', async () => {
+      const profile = await getProfile(GET_PROFILE_RESPONSE_WITH_PREMIUM);
+
+      expect(profile.virtualCurrencies).toBeUndefined();
     });
   });
 

@@ -3,6 +3,7 @@ import type { AdaptyProfile } from '@adapty/capacitor';
 import styles from '../App.module.css';
 import { InfoBox, InfoRow } from '../components/InfoBox';
 import { elementIds } from '../../../elementIds';
+import { describeVirtualCurrencies } from './virtualCurrencies';
 
 type Props = {
   profile: AdaptyProfile | null;
@@ -49,6 +50,10 @@ export const ProfileSection: React.FC<Props> = ({ profile, isLoadingProfile, fet
             <strong>Status:</strong> No active subscriptions
           </InfoRow>
         )}
+        <InfoRow id={elementIds.profile.virtualCurrenciesValue}>
+          <strong>Virtual currencies:</strong>{' '}
+          <span style={{ whiteSpace: 'pre-line' }}>{describeVirtualCurrencies(profile?.virtualCurrencies)}</span>
+        </InfoRow>
       </InfoBox>
       <button
         id={elementIds.profile.refreshBtn}
