@@ -55,7 +55,7 @@ jobs:
       run: yarn install --frozen-lockfile --prefer-offline
 
   validate-pr:
-    runs-on: ${{ matrix.runner }}
+    runs-on: ubuntu-24.04
     needs: setup
     strategy:
       fail-fast: true
@@ -63,10 +63,8 @@ jobs:
         include:
           - check-type: js-checks
             name: "JS Checks"
-            runner: ubuntu-slim
           - check-type: android
             name: "Android Build"
-            runner: ubuntu-24.04
     name: ${{ matrix.name }}
 
     steps:
