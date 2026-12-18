@@ -1922,23 +1922,23 @@ export class Adapty implements AdaptyPlugin {
    *
    * @param eventName - The name of the event to listen to.
    * @param listenerFunc - The function to call when the event occurs.
-   * @returns A listener handle that can be used to remove the listener.
+   * @returns A promise that resolves with a listener handle; call its `remove()` to unsubscribe.
    *
    * @example
    * Listen to profile updates
    * ```typescript
    * import { adapty } from '@adapty/capacitor';
    *
-   * const listener = adapty.addListener('onLatestProfileLoad', (profile) => {
+   * const listener = await adapty.addListener('onLatestProfileLoad', ({ profile }) => {
    *   console.log('Profile updated:', profile);
-   *   const isSubscribed = profile.accessLevels['YOUR_ACCESS_LEVEL']?.isActive;
+   *   const isSubscribed = profile.accessLevels?.['YOUR_ACCESS_LEVEL']?.isActive;
    *   if (isSubscribed) {
    *     console.log('User has premium access');
    *   }
    * });
    *
    * // Later, remove the listener
-   * listener.remove();
+   * await listener.remove();
    * ```
    */
   public addListener: AddListenerFn = <T extends keyof EventPayloadMap>(
