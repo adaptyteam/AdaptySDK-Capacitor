@@ -7,6 +7,10 @@ on:
   workflow_dispatch:  # Allow manual trigger from any branch
   workflow_call:  # Allow this workflow to be called by other workflows
 
+concurrency:
+  group: pr-validation-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || format('run-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action == 'synchronize' }}
+
 jobs:
   setup:
     runs-on: ubuntu-slim
