@@ -452,7 +452,7 @@ export const FlowSection: React.FC<Props> = ({
                 <strong>Products:</strong>
                 {products.map((product, index) => (
                   <div
-                    key={product.vendorProductId}
+                    key={`${index}-${product.vendorProductId}`}
                     id={elementIds.flow.productItem(index)}
                     data-vendor-product-id={product.vendorProductId}
                     className={styles.ProductItem}
