@@ -22,7 +22,8 @@ export const PurchaseParamsControls: React.FC<Props> = ({
   purchaseParams,
   setPurchaseParams,
 }) => {
-  const productIds = products.map((product) => product.vendorProductId);
+  // A flow may list one product twice; the select needs unique options
+  const productIds = [...new Set(products.map((product) => product.vendorProductId))];
   // A choice made on a previously loaded flow stays selectable
   const oldSubOptions =
     purchaseParams.oldSubVendorProductId && !productIds.includes(purchaseParams.oldSubVendorProductId)
