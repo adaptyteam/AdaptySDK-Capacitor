@@ -7,9 +7,13 @@ on:
   workflow_dispatch:  # Allow manual trigger from any branch
   workflow_call:  # Allow this workflow to be called by other workflows
 
+concurrency:
+  group: pr-validation-${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || format('run-{0}', github.run_id) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action == 'synchronize' }}
+
 jobs:
   setup:
-    runs-on: ubuntu-slim
+    runs-on: ubuntu-24.04
     name: Setup
     outputs:
       cache-hit: ${{ steps.cache-node-modules.outputs.cache-hit }}
@@ -31,39 +35,14 @@ jobs:
         restore-keys: |
           node-modules-${{ runner.os }}-
 
-    - name: Enable Corepack
-      if: steps.cache-node-modules.outputs.cache-hit != 'true'
-      run: |
-        corepack enable || {
-          echo "Corepack not available, falling back to npm install"
-          npm install -g yarn@1.22.19
-        }
-
-    - name: Prepare Yarn
-      if: steps.cache-node-modules.outputs.cache-hit != 'true'
-      run: |
-        if command -v corepack > /dev/null 2>&1; then
-          corepack prepare yarn@1.22.19 --activate
-        fi
-
     - name: Install dependencies
       if: steps.cache-node-modules.outputs.cache-hit != 'true'
       run: yarn install --frozen-lockfile --prefer-offline
 
-  validate-pr:
-    runs-on: ${{ matrix.runner }}
+  js-checks:
+    runs-on: ubuntu-24.04
+    name: JS Checks
     needs: setup
-    strategy:
-      fail-fast: true
-      matrix:
-        include:
-          - check-type: js-checks
-            name: "JS Checks"
-            runner: ubuntu-slim
-          - check-type: android
-            name: "Android Build"
-            runner: ubuntu-24.04
-    name: ${{ matrix.name }}
 
     steps:
     - name: Checkout code
@@ -73,19 +52,6 @@ jobs:
       uses: actions/setup-node@v6
       with:
         node-version: '24'
-
-    - name: Enable Corepack
-      run: |
-        corepack enable || {
-          echo "Corepack not available, falling back to npm install"
-          npm install -g yarn@1.22.19
-        }
-
-    - name: Prepare Yarn
-      run: |
-        if command -v corepack > /dev/null 2>&1; then
-          corepack prepare yarn@1.22.19 --activate
-        fi
 
     - name: Restore node_modules cache
       uses: actions/cache/restore@v4
@@ -99,31 +65,24 @@ jobs:
       run: yarn update-versions
 
     - name: Run TypeScript check
-      if: matrix.check-type == 'js-checks'
       run: yarn tsc
 
     - name: Run Prettier check
-      if: matrix.check-type == 'js-checks'
       run: yarn prettier-check
 
     - name: Run ESLint
-      if: matrix.check-type == 'js-checks'
       run: yarn eslint
 
     - name: Run unit tests
-      if: matrix.check-type == 'js-checks'
       run: yarn test
 
     - name: Check bridge API test coverage
-      if: matrix.check-type == 'js-checks'
       run: yarn test:coverage
 
     - name: Run build verification
-      if: matrix.check-type == 'js-checks'
       run: yarn verify:web
 
     - name: Cache adapty-devtools node_modules
-      if: matrix.check-type == 'js-checks'
       uses: actions/cache@v4
       id: cache-adapty-devtools-node-modules
       with:
@@ -133,29 +92,25 @@ jobs:
           adapty-devtools-node-modules-${{ runner.os }}-
 
     - name: Install adapty-devtools dependencies
-      if: matrix.check-type == 'js-checks' && steps.cache-adapty-devtools-node-modules.outputs.cache-hit != 'true'
+      if: steps.cache-adapty-devtools-node-modules.outputs.cache-hit != 'true'
       run: |
         cd examples/adapty-devtools
         yarn install --prefer-offline --ignore-scripts
 
     - name: Install local adapty package
-      if: matrix.check-type == 'js-checks'
       run: yarn dev-sync-all-files
 
     - name: Run adapty-devtools tsc
-      if: matrix.check-type == 'js-checks'
       run: |
         cd examples/adapty-devtools
         yarn tsc
 
     - name: Run adapty-devtools element id check
-      if: matrix.check-type == 'js-checks'
       run: |
         cd examples/adapty-devtools
         yarn check-ids
 
     - name: Run adapty-devtools wvd CLI tests
-      if: matrix.check-type == 'js-checks'
       # `yarn test-wvd` fails on its own when it finds no test file, so this step cannot go
       # green having run nothing — see examples/adapty-devtools/scripts/webview-driver/run-tests.mjs
       run: |
@@ -165,26 +120,47 @@ jobs:
     # The CocoaPods twin links the devtools' src/ and resolves its imports from its own node_modules
     # (preserveSymlinks), so type-check it there too.
     - name: Install adapty-devtools-pods dependencies
-      if: matrix.check-type == 'js-checks'
       run: |
         cd test-apps/adapty-devtools-pods
         yarn install --prefer-offline --ignore-scripts
 
     - name: Run adapty-devtools-pods tsc
-      if: matrix.check-type == 'js-checks'
       run: |
         cd test-apps/adapty-devtools-pods
         yarn tsc
 
+  build-android:
+    runs-on: ubuntu-24.04
+    name: Android Build
+    needs: setup
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Setup Node.js
+      uses: actions/setup-node@v6
+      with:
+        node-version: '24'
+
+    - name: Restore node_modules cache
+      uses: actions/cache/restore@v4
+      with:
+        path: node_modules
+        key: node-modules-${{ runner.os }}-${{ hashFiles('yarn.lock') }}
+        restore-keys: |
+          node-modules-${{ runner.os }}-
+
+    - name: Generate version file
+      run: yarn update-versions
+
     - name: Setup Java
-      if: matrix.check-type == 'android'
       uses: actions/setup-java@v4
       with:
         distribution: 'temurin'
         java-version: '21'
 
     - name: Cache Gradle dependencies
-      if: matrix.check-type == 'android'
       uses: actions/cache@v4
       with:
         path: |
@@ -196,13 +172,12 @@ jobs:
           gradle-${{ runner.os }}-
 
     - name: Run Android verification
-      if: matrix.check-type == 'android'
       run: yarn verify:android
 
   build-ios:
     runs-on: xcode-27
     name: iOS Build
-    needs: validate-pr
+    needs: setup
 
     steps:
     - name: Checkout code
