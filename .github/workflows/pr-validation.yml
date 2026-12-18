@@ -202,7 +202,7 @@ jobs:
   build-ios:
     runs-on: xcode-27
     name: iOS Build
-    needs: validate-pr
+    needs: setup
 
     steps:
     - name: Checkout code
